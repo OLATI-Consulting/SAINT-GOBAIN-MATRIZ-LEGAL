@@ -1837,7 +1837,7 @@ function repBlock(m,per,perTxt,first,multi){
   return `<div class="${multi?'rep-blk':''} ${first?'first':''}" style="--mc:${c}">
     ${multi?`<div class="rep-blk-h"><div><div class="t">${esc(mxTitle(m))}</div><div class="mu">${SIS[sk].icon} ${SIS[sk].label} · 📍 ${esc(sedeLbl(m))} · ${esc(m.tipo||'')}</div></div><span class="sis-b sis-${sk}">${SIS[sk].short}</span></div>`:''}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0">
-      <div class="bk pri-k" style="border-color:${c}"><b style="color:${c}">${pctTxt(st.pctObligTotal)}</b><span>Cumplimiento Legal Obligatorias</span><div class="mu" style="margin-top:2px">${st.obligCumple} de ${st.obligTotal} obligatorias</div></div>
+      <div class="bk pri-k" style="border-color:${c}"><b style="color:${c}">${pctTxt(st.pctObligTotal)}</b><span>Cumplimiento Legal Obligatorias</span><div class="mu" style="margin-top:2px">${st.obligCumple} de ${st.obligTotal} obligatorias${st.obligSin?` · ${pctTxt(st.pctObligEval)} sobre evaluadas`:''}</div></div>
       <div class="bk"><b style="color:${c}">${pctTxt(st.pctAllWithNA)}</b><span>Cumplimiento Global (Todas)</span><div class="mu" style="margin-top:2px">${st.obligCumple+st.noAplica} de ${st.all} normas</div></div>
       <div class="bk"><b style="color:#d97706">${st.obligProc}</b><span>Obligatorias En Proceso</span><div class="mu" style="margin-top:2px">${st.obligNoCumple} No Cumple · ${st.obligSin} Sin evaluar</div></div>
       <div class="bk"><b style="color:#16a34a">${avgPlan}%</b><span>Avance Planes de Acción</span><div class="mu" style="margin-top:2px">${conPlan.length} normas con plan activo</div></div>
@@ -2995,10 +2995,11 @@ async function xlsxBlob(m,o){
       const c=hrI.getCell(i+1);c.value=h;c.font=fnt({bold:true,color:{argb:'FFFFFFFF'}});c.fill=fill(ac);c.border=bd;c.alignment={horizontal:'center'};
     });
     let ri=5;
+    const xoI=EXI(m),isObI=x=>normExig(xoI>=0?x.f[xoI]:'')==='Obligatoria';
     m.rows.filter(r=>r.t==='s').forEach(s=>{
       const sid=String(s.i||'').replace(/\.$/,'');
       const tot=m.rows.filter(x=>x.t==='r'&&(x.sec===sid||x.sec.startsWith(sid+'.'))).length;
-      const obl=m.rows.filter(x=>x.t==='r'&&(x.sec===sid||x.sec.startsWith(sid+'.'))&&x.f[10]==='Obligatoria').length;
+      const obl=m.rows.filter(x=>x.t==='r'&&(x.sec===sid||x.sec.startsWith(sid+'.'))&&isObI(x)).length;
       const rw=wsIdx.getRow(ri++);
       rw.getCell(1).value=sid;rw.getCell(2).value=s.n;rw.getCell(3).value=obl;rw.getCell(4).value=tot;
       [1,2,3,4].forEach(c=>{
@@ -3009,6 +3010,22 @@ async function xlsxBlob(m,o){
         if(c!==2)cell.alignment={horizontal:'center'};
       });
     });
+    // Fila TOTAL: se calcula sobre TODAS las normas de la matriz (misma fuente que los KPIs del dashboard)
+    const reqI=m.rows.filter(x=>x.t==='r');
+    const totAll=reqI.length,oblAll=reqI.filter(isObI).length;
+    const rwT=wsIdx.getRow(ri++);
+    rwT.getCell(1).value='';rwT.getCell(2).value='TOTAL';
+    rwT.getCell(3).value=oblAll;rwT.getCell(4).value=totAll;
+    [1,2,3,4].forEach(c=>{
+      const cell=rwT.getCell(c);
+      cell.font=fnt({bold:true});
+      cell.fill=fill('FFD0D7E2');
+      cell.border=bd;
+      if(c!==2)cell.alignment={horizontal:'center'};
+    });
+    const nota=wsIdx.getRow(ri+1);
+    nota.getCell(2).value='OBLIGATORIAS = requisitos con exigencia «Obligatoria» (incluye los que aún no tienen evaluación). Coincide con el total de obligatorias del dashboard.';
+    nota.getCell(2).font=fnt({size:8,italic:true,color:{argb:'FF64748B'}});
   }
 
   // Hoja 2: MATRIZ LEGAL (con Logo de la Empresa Cliente)
@@ -3048,23 +3065,42 @@ async function xlsxBlob(m,o){
   if(ec>=0&&eci>=0){
     const evColLet=ws.getColumn(eci+2).letter;
     const rg=`$${evColLet}$${F}:$${evColLet}$${last}`;
+    const R1=KR+1;
+    const xoX=EXI(m),exci=cs.indexOf(xoX);
+    const exLet=exci>=0?ws.getColumn(exci+2).letter:'';
+    const exRg=exLet?`$${exLet}$${F}:$${exLet}$${last}`:'';
+    // TOTAL OBLIGATORIAS = todas las normas con exigencia Obligatoria (evaluadas + sin evaluar)
+    const totF=exRg?`COUNTIF(${exRg},"Obligatoria")`:`B${R1}+C${R1}+D${R1}`;
     const K=[
       ['CUMPLE (OBLIG.)',`COUNTIF(${rg},"CUMPLE")`],
       ['EN PROCESO',`COUNTIF(${rg},"EN PROCESO")`],
       ['NO CUMPLE',`COUNTIF(${rg},"NO CUMPLE")`],
+      ['SIN EVALUAR (OBLIG.)',`MAX(0,G${R1}-B${R1}-C${R1}-D${R1})`],
       ['NO APLICA (REF/INF)',`COUNTIF(${rg},"NO APLICA")`],
-      ['TOTAL OBLIGATORIAS',`B${KR+1}+C${KR+1}+D${KR+1}`]
+      ['TOTAL OBLIGATORIAS',totF]
     ];
     K.forEach((k,i)=>{
       const L=ws.getCell(KR,2+i),V=ws.getCell(KR+1,2+i);
-      L.value=k[0];L.font=fnt({bold:true,size:8,color:{argb:'FFFFFFFF'}});L.fill=fill(ac);L.alignment={horizontal:'center'};
+      L.value=k[0];L.font=fnt({bold:true,size:8,color:{argb:'FFFFFFFF'}});L.fill=fill(ac);L.alignment={horizontal:'center',wrapText:true};
       V.value={formula:k[1]};V.font=fnt({bold:true,size:11});V.alignment={horizontal:'center'};
       [L,V].forEach(c=>c.border=bd);
     });
-    const L=ws.getCell(KR,7),V=ws.getCell(KR+1,7);
-    L.value='% CUMPL. OBLIGATORIAS';L.font=fnt({bold:true,size:8,color:{argb:'FFFFFFFF'}});L.fill=fill(ac);L.alignment={horizontal:'center'};
-    V.value={formula:`IF(F${KR+1}=0,0,B${KR+1}/F${KR+1})`};V.numFmt='0.0%';V.font=fnt({bold:true,size:11});V.alignment={horizontal:'center'};
-    [L,V].forEach(c=>c.border=bd);
+    const P=[
+      ['% CUMPL. OBLIGATORIAS',`IF(G${R1}=0,0,B${R1}/G${R1})`,'FFFFFFFF'],
+      ['% SOBRE EVALUADAS',`IF(B${R1}+C${R1}+D${R1}=0,0,B${R1}/(B${R1}+C${R1}+D${R1}))`,'FFE8EEF6']
+    ];
+    P.forEach((p,i)=>{
+      const col=8+i;
+      if(col>Math.max(T,9))return;
+      const L=ws.getCell(KR,col),V=ws.getCell(KR+1,col);
+      L.value=p[0];L.font=fnt({bold:true,size:8,color:{argb:'FFFFFFFF'}});L.fill=fill(ac);L.alignment={horizontal:'center',wrapText:true};
+      V.value={formula:p[1]};V.numFmt='0.0%';V.font=fnt({bold:true,size:11});V.alignment={horizontal:'center'};
+      if(p[2]!=='FFFFFFFF')V.fill=fill(p[2]);
+      [L,V].forEach(c=>c.border=bd);
+    });
+    const nk=ws.getCell(KR+2,2);
+    nk.value='% CUMPL. OBLIGATORIAS = Cumple / Total obligatorias (mismo criterio que el dashboard). % SOBRE EVALUADAS excluye las obligatorias aún sin evaluación.';
+    nk.font=fnt({size:8,italic:true,color:{argb:'FF64748B'}});
   }
 
   const hr=ws.getRow(HR);
@@ -3073,6 +3109,7 @@ async function xlsxBlob(m,o){
   });
   hr.height=30;
 
+  const xoX2=EXI(m);
   let ri=F;
   m.rows.forEach(x=>{
     const rw=ws.getRow(ri++);
@@ -3087,7 +3124,7 @@ async function xlsxBlob(m,o){
       return;
     }
     const c1=rw.getCell(1);c1.value=x.corr||'';c1.font=fnt({bold:true,color:{argb:ac}});c1.border=bd;c1.alignment={vertical:'top',horizontal:'center'};
-    const isOblig=x.f[10]==='Obligatoria';
+    const isOblig=normExig(xoX2>=0?x.f[xoX2]:'')==='Obligatoria';
     cs.forEach((j,i)=>{
       const c=rw.getCell(i+2),v=x.f[j]||'',ty=m.cols[j].type;
       c.value=ty==='date'&&/^\d{4}-\d\d-\d\d$/.test(v)?new Date(v+'T12:00:00Z'):v;
