@@ -259,6 +259,89 @@ button.danger:hover{background:#fef2f2;border-color:#b91c1c}
   .top,.tabs,.no-print{display:none!important}
   body,.pg,.card{background:#fff!important;box-shadow:none!important;border:none!important;padding:0!important}
 }
+
+/* ===== OLATI · densidad del panel y movimiento ===== */
+@keyframes olRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes olPop{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+@keyframes olGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes olFade{from{opacity:0}to{opacity:1}}
+
+/* más tarjetas por fila = menos scroll */
+.mxg{grid-template-columns:repeat(auto-fill,minmax(288px,1fr));gap:12px;align-items:stretch}
+.home-hero{padding:14px 18px;margin-bottom:12px;animation:olRise .40s cubic-bezier(.22,.9,.3,1) both}
+.grp-h{margin:14px 0 8px}
+.grp-h .ln{transform-origin:left;animation:olGrow .55s cubic-bezier(.22,.9,.3,1) both;animation-delay:.08s}
+.hk{gap:9px;margin-bottom:12px}
+.hk div{padding:11px 10px;animation:olRise .40s cubic-bezier(.22,.9,.3,1) both;transition:transform .16s,box-shadow .16s}
+.hk div:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(15,23,42,.09)}
+.hk b{letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+
+/* tarjetas de matriz */
+.mxc{animation:olRise .42s cubic-bezier(.22,.9,.3,1) both;transition:transform .17s cubic-bezier(.22,.9,.3,1),box-shadow .17s,border-color .17s}
+.mxc:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(15,23,42,.14)}
+.mxc-b{padding:11px 13px}
+.mxc-b .big{font-variant-numeric:tabular-nums}
+.mxc-b svg{animation:olPop .50s cubic-bezier(.22,1.15,.35,1) both;animation-delay:.10s}
+.mxc-bar i{transform-origin:left;animation:olGrow .70s cubic-bezier(.22,.9,.3,1) both;animation-delay:.14s}
+.mxc-f{padding:7px 13px}
+.mxc-a{padding:7px 13px 11px}
+.mxc-a button{transition:transform .12s,filter .12s,box-shadow .12s}
+.mxc-a button:hover{transform:translateY(-1px);filter:brightness(1.07)}
+.mxc-a button.go:hover{box-shadow:0 6px 14px rgba(15,23,42,.18)}
+.mxc.new{min-height:0;transition:border-color .17s,background .17s,transform .17s}
+.mxc.new:hover{border-color:#94a3b8;background:#fff;transform:translateY(-3px)}
+
+/* entrada escalonada */
+.hk div:nth-child(1),.mxc:nth-child(1){animation-delay:.02s}
+.hk div:nth-child(2),.mxc:nth-child(2){animation-delay:.06s}
+.hk div:nth-child(3),.mxc:nth-child(3){animation-delay:.10s}
+.hk div:nth-child(4),.mxc:nth-child(4){animation-delay:.14s}
+.hk div:nth-child(5),.mxc:nth-child(5){animation-delay:.18s}
+.hk div:nth-child(6),.mxc:nth-child(6){animation-delay:.22s}
+.hk div:nth-child(7),.mxc:nth-child(7){animation-delay:.26s}
+.hk div:nth-child(8),.mxc:nth-child(8){animation-delay:.30s}
+.mxc:nth-child(9){animation-delay:.34s}
+.mxc:nth-child(10){animation-delay:.38s}
+
+/* navegación lateral más viva */
+#nav button.nv{transition:background .15s,color .15s,padding-left .15s}
+#nav button.nv:hover{padding-left:15px}
+#nav summary{transition:background .15s}
+#nav summary:hover{background:rgba(255,255,255,.07)}
+.pill{transition:background .14s,color .14s,border-color .14s,transform .12s}
+.pill:hover{transform:translateY(-1px)}
+.fbar{animation:olFade .35s ease both}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ===== OLATI · tarjeta de matriz compacta ===== */
+.mxg{grid-template-columns:repeat(auto-fill,minmax(248px,1fr))}
+.mxc-top{padding:9px 12px}
+.mxc-top .t{font-size:13.5px}
+.mxc-top .sd{font-size:11px}
+.mxc-b{padding:11px 12px 6px;display:flex;gap:10px;align-items:center}
+.mxc-b svg{width:90px;height:90px;flex:0 0 90px}
+.mxc-h{min-width:0;flex:1}
+.mxc-h .big{font-size:26px;font-weight:800;color:var(--mc);line-height:1;font-variant-numeric:tabular-nums}
+.mxc-h .lbl{font-size:9.5px;font-weight:800;color:#64748b;letter-spacing:.2px;line-height:1.25;margin-top:4px}
+.mxc-h .chip{display:inline-block;margin-top:6px;font-size:10.5px;font-weight:700;color:var(--mc);background:#f1f5f9;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.mxc .lg{display:grid;grid-template-columns:1fr 1fr;gap:3px 6px;padding:2px 12px 9px;font-size:11px;color:#475569;line-height:1.3}
+.mxc .lg>span{display:flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.mxc .lg .dot{margin-right:5px;width:8px;height:8px;flex:0 0 8px}
+.mxc-bar{margin:0 12px;height:8px}
+.mxc-f{padding:7px 12px;gap:8px;font-size:11px}
+.mxc-a{padding:7px 12px 10px;gap:5px}
+.mxc-a button{font-size:11px;padding:4px 7px}
+@media(max-width:620px){.mxg{grid-template-columns:1fr}}
+
+/* ===== OLATI · bloques de grupo en columnas (vista Por sede) ===== */
+.gwrap.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:2px 20px;align-items:start}
+.gwrap.cols .grp-h{margin:12px 0 6px}
+.gblk{min-width:0}
+@media(max-width:1100px){.gwrap.cols{grid-template-columns:1fr}}
+
+.mxc-h .big.empty{font-size:14px;color:#94a3b8;font-weight:700;padding-top:6px}
 </style>
 </head>
 <body>
@@ -609,7 +692,7 @@ function donutSVG(s,ac){
   return `<svg width="116" height="116" viewBox="0 0 116 116">
     <circle cx="${CX}" cy="${CY}" r="${R}" fill="none" stroke="#f1f5f9" stroke-width="16"/>
     ${segs}
-    <text x="${CX}" y="${CY-2}" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">${(s.pctObligTotal*100).toFixed(1)}%</text>
+    <text x="${CX}" y="${CY-2}" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">${s.obligTotal?(s.pctObligTotal*100).toFixed(1)+'%':'—'}</text>
     <text x="${CX}" y="${CY+12}" text-anchor="middle" font-size="8.5" font-weight="600" fill="#64748b">OBLIGAT.</text>
   </svg>`;
 }
@@ -666,11 +749,13 @@ function mxCard(m,pm){
   return `<div class="mxc" style="--mc:${c}">
     <div class="mxc-top"><div><div class="t">${esc(m.nombre)}</div><div class="sd">📍 ${esc(sedeLbl(m))} · ${esc(m.tipo||'')}</div></div><span class="sis-b sis-${sk}">${SIS[sk].icon} ${SIS[sk].short}</span></div>
     <div class="mxc-b">${donutSVG(st)}
-      <div><div class="big">${st.obligTotal?pctTxt(st.pctObligTotal):'—'}</div><div class="mu" style="font-weight:700;font-size:11px">CUMPLIMIENTO OBLIGATORIAS</div>
-        <div class="lg"><span class="dot" style="background:#22c55e"></span>${st.obligCumple} Cumple · <span class="dot" style="background:#f59e0b"></span>${st.obligProc} En proceso<br><span class="dot" style="background:#ef4444"></span>${st.obligNoCumple} No cumple · <span class="dot" style="background:#cbd5e1"></span>${st.obligSin} Sin evaluar</div></div>
+      <div class="mxc-h"><div class="big${st.obligTotal?'':' empty'}">${st.obligTotal?pctTxt(st.pctObligTotal):'Sin datos'}</div>
+        <div class="lbl">CUMPLIMIENTO OBLIGATORIAS</div>
+        <div class="chip">${st.obligTotal} obligatorias</div></div>
     </div>
+    <div class="lg"><span><span class="dot" style="background:#22c55e"></span>${st.obligCumple} Cumple</span><span><span class="dot" style="background:#f59e0b"></span>${st.obligProc} En proceso</span><span><span class="dot" style="background:#ef4444"></span>${st.obligNoCumple} No cumple</span><span><span class="dot" style="background:#cbd5e1"></span>${st.obligSin} Sin evaluar</span></div>
     <div class="mxc-bar"><i style="width:${st.obligCumple/t*100}%;background:#22c55e"></i><i style="width:${st.obligProc/t*100}%;background:#f59e0b"></i><i style="width:${st.obligNoCumple/t*100}%;background:#ef4444"></i></div>
-    <div class="mxc-f"><span><b>${st.all}</b> requisitos</span><span><b>${st.obligTotal}</b> obligatorias</span><span>Global <b>${pctTxt(st.pctAllWithNA)}</b></span><span>🔄 <b>${nU}</b> actualiz. del mes</span></div>
+    <div class="mxc-f"><span><b>${st.all}</b> req.</span><span>Global <b>${pctTxt(st.pctAllWithNA)}</b></span><span>🔄 <b>${nU}</b> del mes</span></div>
     <div class="mxc-a"><button class="go" data-t="${m.id}">Abrir matriz →</button><button data-a="repmx" data-k="${m.id}">📊 Reporte</button><button data-a="updmx" data-k="${m.id}">🔄 Actualizaciones</button><button data-a="mxprop" data-k="${m.id}" title="Nombre, sistema, sede y color">✎</button></div>
   </div>`;
 }
@@ -716,15 +801,40 @@ function renderHome(){
     <div style="--kc:#1d4e89"><b>${list.reduce((a,m)=>a+updMes(m,lastPm),0)}</b><span>Actualizaciones · ${cap(MESN[pmo])} ${py}</span></div>
   </div>
   ${hSis||hSede?`<div class="mu" style="margin:-6px 0 10px">KPIs de: <b>${hSis?SIS[hSis].label:'SGA y SGSST'}</b> · ${hSede?esc((sedes.find(x=>x.k===hSede)||{}).l||''):'todas las sedes'} (${list.length} matriz/matrices)</div>`:''}
-  ${list.length?groups.map(g=>{
+  ${list.length?`<div class="gwrap ${navGroup==='sede'?'cols':''}">${groups.map(g=>{
     const gc=navGroup==='sede'?'#1d4e89':SIS[g.k].color;
-    return `<div class="grp-h" style="--gc:${gc};color:${gc}">${navGroup==='sede'?'📍':SIS[g.k].icon} ${esc(g.label)}<span class="ln"></span></div>
+    return `<div class="gblk"><div class="grp-h" style="--gc:${gc};color:${gc}">${navGroup==='sede'?'📍':SIS[g.k].icon} ${esc(g.label)}<span class="ln"></span></div>
       ${navGroup==='sede'?`<div class="mxg" style="margin-top:4px">${g.subs.flatMap(sb=>sb.items).map(m=>mxCard(m,lastPm)).join('')}${(hSis?[]:missingSis({k:g.k})).map(k=>`<div class="mxc new" data-a="addm" data-sis="${k}" data-sede="${esc(g.label)}" role="button" style="color:${SIS[k].color}">＋ Crear matriz ${SIS[k].icon} ${SIS[k].short}<br><span style="font-weight:400;font-size:12px">para ${esc(g.label)}</span></div>`).join('')}</div>`
-        :g.subs.map(sb=>`<div class="sub-h">📍 ${esc(sb.label)}</div><div class="mxg">${sb.items.map(m=>mxCard(m,lastPm)).join('')}</div>`).join('')}`;
-  }).join(''):'<p class="mu" style="padding:20px;text-align:center">No hay matrices con estos filtros.</p>'}
+        :`<div class="mxg" style="margin-top:4px">${g.subs.flatMap(sb=>sb.items).map(m=>mxCard(m,lastPm)).join('')}</div>`}</div>`;
+  }).join('')}</div>`:'<p class="mu" style="padding:20px;text-align:center">No hay matrices con estos filtros.</p>'}
   <div class="grp-h" style="--gc:#94a3b8;color:#64748b">＋ Agregar<span class="ln"></span></div>
   <div class="mxg"><div class="mxc new" data-a="newsede" role="button" style="color:#1d4e89">📍 ＋ Nueva sede<br><span style="font-weight:400;font-size:12px">crea su matriz SGA y su matriz SGSST</span></div></div>`;
   $('#hsede').onchange=e=>{hSede=e.target.value;renderHome()};
+  animKpis();
+}
+
+// Conteo animado de los indicadores del panel de inicio
+function animKpis(){
+  try{
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    const els=[...document.querySelectorAll('#pg .hk b, #pg .mxc-b .big')];
+    els.forEach(el=>{
+      const mm=/^(-?\d+(?:[.,]\d+)?)(\s*%)?$/.exec(el.textContent.trim());
+      if(!mm)return;
+      const end=parseFloat(mm[1].replace(',','.'));
+      if(!isFinite(end))return;
+      const suf=mm[2]?'%':'',dec=(mm[1].split(/[.,]/)[1]||'').length;
+      const t0=performance.now(),D=620;
+      el.textContent=(0).toFixed(dec)+suf;
+      const step=t=>{
+        if(!el.isConnected)return;
+        const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);
+        el.textContent=(end*e).toFixed(dec)+suf;
+        if(k<1)requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }catch(e){}
 }
 
 function getRowCellVal(m,r,colIdx){
