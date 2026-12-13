@@ -447,6 +447,33 @@ td.corr-c{background:#fbfcfe}
 /* planes */
 .pl-k{border-radius:14px;box-shadow:var(--card-sh)}
 .pl-k.main{background:#fff}
+
+/* ===== Reporte mensual · indicadores ===== */
+.rk-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.rk{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px 14px 10px;position:relative;overflow:hidden;box-shadow:var(--card-sh,0 1px 3px rgba(0,0,0,.04));transition:transform .12s,box-shadow .12s}
+.rk::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--kc)}
+a.rk:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(15,23,42,.08)}
+.rk b{display:block;font-size:24px;font-weight:750;color:var(--kc);letter-spacing:-.3px}
+.rk span{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:#334155;margin-top:2px}
+.rk i{display:block;font-style:normal;font-size:11.5px;color:var(--mu);margin-top:2px}
+.rep-grid{display:grid;grid-template-columns:minmax(300px,0.9fr) 1.5fr;gap:12px}
+@media(max-width:1100px){.rep-grid{grid-template-columns:1fr}}
+.rep-blk{margin-top:18px;border-top:4px solid var(--mc);border-radius:14px;padding-top:4px}
+.rep-acts{display:flex;gap:6px}
+a.rep-go{display:inline-block;font-size:12px;font-weight:600;text-decoration:none;color:#1d4ed8;background:#eef4ff;border:1px solid #c7d7fe;border-radius:8px;padding:3px 9px;margin-left:6px;text-transform:none;letter-spacing:0;vertical-align:middle}
+a.rep-go:hover{background:#dbe7ff}
+a.rep-go.pri{background:var(--mc);border-color:var(--mc);color:#fff;font-size:13px;padding:6px 12px}
+.kbox h4 a.rep-go{float:right}
+.rep-mini td,.rep-mini th{padding:3px 6px!important;font-size:11.5px}
+.rep-mini a,.pn td a{color:#1d4ed8;text-decoration:none}
+tr.rep-off td{opacity:.42}
+@media print{
+  tr.rep-off{display:none}
+  a.rep-go{border:none;background:none;color:#1d4ed8;padding:0}
+  .rk{break-inside:avoid;box-shadow:none}
+  .rep-blk{break-before:page}.rep-blk.first{break-before:auto}
+  .rep-grid{grid-template-columns:0.9fr 1.5fr!important}
+}
 </style>
 </head>
 <body>
@@ -532,6 +559,7 @@ const AL={
 const matchKey=h=>{
   const n=nz(h);
   if(!n)return null;
+  if(n.startsWith('fechadepublicacion')||n.startsWith('fechapublicacion')||n==='publicacion')return 'fpub';
   for(const k in AL){
     if(AL[k].some(a=>n===a||n.startsWith(a)||(a.length>5&&n.includes(a))))return k;
   }
@@ -621,6 +649,13 @@ function up(m){
   }:Object.assign({id:uid(),corr:'',periodo:'',fecha:today(),tipoCambio:'Actualización normativa',norma:'',articulo:'',exigencia:'',estado:'',obs:''},u));
   m.guide=m.guide||[];
   m.rows=m.rows||[];
+  if(!m.cols.some(c=>c.k==='fpub')){                       // nueva columna: FECHA DE PUBLICACIÓN (después de NORMA)
+    const at=Math.max(0,m.cols.findIndex(c=>c.k==='norma'))+1;
+    m.cols.splice(at,0,{k:'fpub',label:'FECHA DE PUBLICACIÓN',type:'date',w:14});
+    m.rows.forEach(r=>{if(r.t==='r'&&Array.isArray(r.f))r.f.splice(at,0,'')});
+    m.upd.forEach(u=>{if(Array.isArray(u.f))u.f.splice(at,0,'');if(Array.isArray(u.inf))u.inf=u.inf.map(j=>j>=at?j+1:j)});
+    m._fpubFill=true;
+  }
   m.nombre=m.nombre||'Matriz Legal Corporativa · Saint-Gobain';
   m.tipo=m.tipo||'ISO 14001 · SGA';
   const n=m.cols.length;
@@ -638,6 +673,7 @@ function up(m){
     }
   });
   rebuildCorrelatives(m);
+  if(m._fpubFill){fillFpub(m);delete m._fpubFill}
   m.upd.forEach(u=>completeUpd(m,u));
   return m;
 }
@@ -674,7 +710,7 @@ function mkClient(name,mode,base){
     m.id=uid();m.upd=[];setF(m,'Sede / Planta','');setF(m,'Última actualización',today());
     if(mode==='est')m.rows=m.rows.filter(r=>r.t==='s');
     if(mode==='vacia')m.rows=[{t:'s',i:'1',n:'REQUISITOS GENERALES',d:0}];
-    const exIdx=m.cols.findIndex(x=>x.k==='exig'),evIdx=m.cols.findIndex(x=>x.k==='eval'),dc=m.cols.findIndex(x=>x.type==='date');
+    const exIdx=m.cols.findIndex(x=>x.k==='exig'),evIdx=m.cols.findIndex(x=>x.k==='eval'),dc=m.cols.findIndex(x=>x.k==='fecha');
     m.rows.forEach(r=>{
       if(r.t==='r'){
         r.plan=[];
@@ -1268,8 +1304,9 @@ function row(m,i){
 function planDlg(m,rowIdx){
   const r=m.rows[rowIdx];
   r.plan=r.plan||[];
-  const normaTxt=r.f[4]||r.f[3]||'Requisito obligatorio';
-  const artTxt=r.f[5]||'';
+  const _g=k=>{const j=CI(m,k);return j>=0?r.f[j]:''};
+  const normaTxt=_g('norma')||_g('sumilla')||'Requisito obligatorio';
+  const artTxt=_g('articulo')||'';
   const d=$('#dg');
 
   const draw=()=>{
@@ -1289,9 +1326,9 @@ function planDlg(m,rowIdx){
 
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f8fafc;padding:8px;border-radius:6px;border:1px solid var(--bd)">
         <span style="font-size:12px"><b>Evaluación actual en matriz:</b></span>
-        <select id="pa_ev" class="ev ${ecls(r.f[12])}" style="width:auto">
+        <select id="pa_ev" class="ev ${ecls(r.f[ECI(m)])}" style="width:auto">
           <option value=""></option>
-          ${EVAL_OBLIG_OPTS.map(o=>`<option value="${o}" ${o===String(r.f[12]||'').toUpperCase()?'selected':''}>${o}</option>`).join('')}
+          ${EVAL_OBLIG_OPTS.map(o=>`<option value="${o}" ${o===String(r.f[ECI(m)]||'').toUpperCase()?'selected':''}>${o}</option>`).join('')}
         </select>
         <span class="mu">El % general se calcula automáticamente del promedio de los % manuales de cada acción (o puedes ingresar una sola acción con su % directo).</span>
       </div>
@@ -1333,12 +1370,12 @@ function planDlg(m,rowIdx){
     </form>`;
 
     $('#pa_ev').onchange=e=>{
-      r.f[12]=e.target.value;
-      if(!r.f[13]&&e.target.value)r.f[13]=today();
+      r.f[ECI(m)]=e.target.value;
+      {const fj=CI(m,'fecha');if(fj>=0&&!r.f[fj]&&e.target.value)r.f[fj]=today();}
       save();draw();
     };
     $('#pa_add').onclick=()=>{
-      r.plan.push({accion:'',resp:r.f[11]||'',inicio:today(),fin:'',pct:0,evid:''});
+      r.plan.push({accion:'',resp:(CI(m,'resp')>=0?r.f[CI(m,'resp')]:'')||'',inicio:today(),fin:'',pct:0,evid:''});
       save();draw();
     };
     d.querySelectorAll('[data-padel]').forEach(btn=>btn.onclick=()=>{
@@ -1506,6 +1543,7 @@ function completeUpd(m,u,secHint){
   const rvBy=(m.fields.find(x=>nz(x[0])===nz('Revisado por'))||[0,''])[1];
   fill('resp','',rvBy||'Responsable EHS');
   if(fcJ>=0&&!ISO_RE.test(String(u.f[fcJ]||'')))u.f[fcJ]=u.fecha;
+  {const pj=g('fpub');if(pj>=0){const v=ndate(u.f[pj]);u.f[pj]=ISO_RE.test(v)?v:(ISO_RE.test(u.fecha)?u.fecha:String(u.f[pj]||''))}}
   {const oj=g('obs');if(oj>=0&&OBS_AUTO_RE.test(String(u.f[oj]||'').trim()))u.f[oj]=''} // Observaciones: las llena el cliente (cumplimiento)
   // espejo en campos heredados (informes y exportaciones)
   u.norma=u.f[g('norma')];u.articulo=u.f[g('articulo')];u.obs=u.f[g('interp')];
@@ -1746,7 +1784,7 @@ function updModal(m0,editIdx){
   const xv=k=>{const j=CI(m,k);return isNew?'':(j>=0&&!u.inf.includes(j)?u.f[j]:'')};
   const isOtro=!TIPOS_CAMBIO.includes(u.tipoCambio),otroTxt=isOtro&&u.tipoCambio!=='Otro'?u.tipoCambio:'';
   const secOpts=mm=>mm.rows.filter(s=>s.t==='s'&&s.i).map(s=>`<option value="${esc(String(s.i).replace(/\.$/,''))}">${esc(s.i)} ${esc(s.n)}</option>`).join('');
-  const corrOpts=mm=>mm.rows.filter(r=>r.t==='r').map(r=>`<option value="${esc(r.corr)}">${esc(r.corr)} · ${esc(String(r.f[4]||'').slice(0,65))}</option>`).join('');
+  const corrOpts=mm=>mm.rows.filter(r=>r.t==='r').map(r=>`<option value="${esc(r.corr)}">${esc(r.corr)} · ${esc(String(r.f[CI(mm,'norma')]||'').slice(0,65))}</option>`).join('');
   dlg(`<h3 style="margin:0;color:var(--ac)">${isNew?'Registrar normativa a Control de Actualizaciones':'Editar y Sincronizar con la Matriz'}</h3>
     <label>Matriz a la que se aplica la actualización<br>
       ${isNew?`<select id="um_mx" name="mx" style="width:100%;font-weight:700;border:2px solid ${mxColor(m)}">${mxOpts(m.id)}</select>`:`<input value="${esc(m.nombre)}" disabled style="width:100%">`}
@@ -2047,68 +2085,7 @@ function applySeedAdds(w){
 let repPer='';
 const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
 // Bloque de KPIs de una matriz para el reporte (se usa en el reporte individual y en el consolidado)
-function repBlock(m,per,perTxt,first,multi){
-  m.upd.forEach(u=>completeUpd(m,u));
-  const st=stats(m),c=mxColor(m),sk=sisOf(m),exi=EXI(m),evi=ECI(m),rsp=CI(m,'resp'),nj=CI(m,'norma'),sj=CI(m,'sumilla');
-  const perUpd=m.upd.filter(u=>u.pm===per).sort((a,b)=>String(a.fecha).localeCompare(String(b.fecha)));
-  const conPlan=m.rows.filter(r=>r.t==='r'&&r.f[exi]==='Obligatoria'&&r.plan&&r.plan.length);
-  const avgPlan=conPlan.length?Math.round(conPlan.reduce((a,r)=>a+planProgress(r),0)/conPlan.length):0;
-  const pc=(a,b)=>b?(a/b*100).toFixed(1):'0.0';
-  return `<div class="${multi?'rep-blk':''} ${first?'first':''}" style="--mc:${c}">
-    ${multi?`<div class="rep-blk-h"><div><div class="t">${esc(mxTitle(m))}</div><div class="mu">${SIS[sk].icon} ${SIS[sk].label} · 📍 ${esc(sedeLbl(m))} · ${esc(m.tipo||'')}</div></div><span class="sis-b sis-${sk}">${SIS[sk].short}</span></div>`:''}
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:10px 0">
-      <div class="bk pri-k" style="border-color:${c}"><b style="color:${c}">${pctTxt(st.pctObligTotal)}</b><span>Cumplimiento Legal Obligatorias</span><div class="mu" style="margin-top:2px">${st.obligCumple} de ${st.obligTotal} obligatorias${st.obligSin?` · ${pctTxt(st.pctObligEval)} sobre evaluadas`:''}</div></div>
-      <div class="bk"><b style="color:${c}">${pctTxt(st.pctAllWithNA)}</b><span>Cumplimiento Global (Todas)</span><div class="mu" style="margin-top:2px">${st.obligCumple+st.noAplica} de ${st.all} normas</div></div>
-      <div class="bk"><b style="color:#d97706">${st.obligProc}</b><span>Obligatorias En Proceso</span><div class="mu" style="margin-top:2px">${st.obligNoCumple} No Cumple · ${st.obligSin} Sin evaluar</div></div>
-      <div class="bk"><b style="color:#16a34a">${avgPlan}%</b><span>Avance Planes de Acción</span><div class="mu" style="margin-top:2px">${conPlan.length} normas con plan activo</div></div>
-      <div class="bk"><b style="color:#1d4e89">${perUpd.length}</b><span>Actualizaciones del periodo</span><div class="mu" style="margin-top:2px">${esc(perTxt)}</div></div>
-    </div>
-    <div class="kpi-grid" style="grid-template-columns:1fr 1.4fr">
-      <div class="kbox">
-        <h4>Resumen Ejecutivo de Evaluación (Obligatorias)</h4>
-        <div class="donut-wrap">${donutSVG(st)}</div>
-        <table class="st-tbl" style="margin-top:8px">
-          <thead><tr><th style="background:${c}">Clasificación / Evaluación</th><th style="background:${c}">Cant.</th><th style="background:${c}">%</th></tr></thead>
-          <tbody>
-            <tr><td>Obligatorias · CUMPLE</td><td><b>${st.obligCumple}</b></td><td>${pc(st.obligCumple,st.obligTotal)}%</td></tr>
-            <tr><td>Obligatorias · EN PROCESO</td><td><b>${st.obligProc}</b></td><td>${pc(st.obligProc,st.obligTotal)}%</td></tr>
-            <tr><td>Obligatorias · NO CUMPLE</td><td><b>${st.obligNoCumple}</b></td><td>${pc(st.obligNoCumple,st.obligTotal)}%</td></tr>
-            <tr><td>Obligatorias · SIN EVALUAR</td><td><b>${st.obligSin}</b></td><td>${pc(st.obligSin,st.obligTotal)}%</td></tr>
-            <tr class="tot-row"><td>TOTAL OBLIGATORIAS</td><td>${st.obligTotal}</td><td>100.0%</td></tr>
-            <tr><td>Referenciales / Informativas (NO APLICA)</td><td>${st.noAplica}</td><td>—</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="kbox">
-        <h4>Cumplimiento por Tema Principal (Índice)</h4>
-        ${mainTopics(m).map(t=>{
-          const b=st.byTopic[t.id]||{obligTotal:0,c:0,p:0,nc:0,sin:0,pct:0},tot=b.obligTotal||1;
-          return `<div style="margin-bottom:10px">
-            <div class="t-hd"><span>${esc(t.label)}</span><span>Cumple: <b>${b.c}</b> / ${b.obligTotal} oblig. (<b>${(b.pct*100).toFixed(1)}%</b>)</span></div>
-            <div class="t-bar" style="height:13px"><i style="width:${b.obligTotal?(b.c/tot*100):0}%;background:#22c55e"></i><i style="width:${b.obligTotal?(b.p/tot*100):0}%;background:#f59e0b"></i><i style="width:${b.obligTotal?(b.nc/tot*100):0}%;background:#ef4444"></i></div>
-            <div class="mu" style="margin-top:2px">Cumple: ${b.c} · En proceso: ${b.p} · No cumple: ${b.nc} · Sin evaluar: ${b.sin}</div>
-          </div>`;
-        }).join('')||'<p class="mu">Sin temas en el índice.</p>'}
-      </div>
-    </div>
-    <div class="kbox" style="margin-top:12px">
-      <h4>Seguimiento de Planes de Acción de Normas Obligatorias (${conPlan.length})</h4>
-      ${conPlan.length?`<div class="pn"><table>
-        <thead><tr><th>Correlativo</th><th>Norma</th><th>Responsable</th><th>Evaluación</th><th>Acciones</th><th>% Avance</th></tr></thead>
-        <tbody>${conPlan.map(r=>{const p=planProgress(r);return `<tr><td><b>${esc(r.corr)}</b></td><td>${esc(r.f[nj]||r.f[sj])}</td><td>${esc(r.f[rsp]||'')}</td><td><span class="${ecls(r.f[evi])}" style="padding:2px 6px;border-radius:4px">${esc(r.f[evi]||'SIN EVALUAR')}</span></td><td>${r.plan.map(a=>`• ${esc(a.accion)} (${esc(a.inicio)} → ${esc(a.fin)}: <b>${a.pct}%</b>)`).join('<br>')}</td><td><b>${p}%</b><div class="pa-mini"><i style="width:${p}%"></i></div></td></tr>`}).join('')}</tbody>
-      </table></div>`:`<p class="mu">No hay planes de acción cargados en esta matriz.</p>`}
-    </div>
-    <div class="kbox" style="margin-top:12px">
-      <h4>Actualizaciones Normativas del Periodo · ${esc(perTxt)} (${perUpd.length})</h4>
-      <div class="pn"><table>
-        <thead><tr><th>Correlativo</th><th>Fecha de publicación</th><th>Tipo</th><th>Norma</th><th>Exigencia</th><th>Interpretación / Sustento</th></tr></thead>
-        <tbody>
-          ${perUpd.length?perUpd.map(u=>`<tr><td><b>${esc(u.corr)}</b></td><td>${esc(fmtES(u.fecha))}</td><td>${esc(u.tipoCambio)}</td><td>${esc(u.norma)}</td><td>${esc(u.exigencia)}</td><td>${esc(u.obs)}</td></tr>`).join(''):`<tr><td colspan="6" style="text-align:center;color:var(--mu);padding:12px">No hay actualizaciones registradas para ${esc(perTxt)}.</td></tr>`}
-        </tbody>
-      </table></div>
-    </div>
-  </div>`;
-}
+// (repBlock nuevo más abajo: reporte orientado a indicadores)
 function renderReporte(){
   const L=repList(),multi=String(rMxId).startsWith('*');
   L.forEach(m=>m.upd.forEach(u=>completeUpd(m,u)));
@@ -2136,20 +2113,13 @@ function renderReporte(){
       <div class="no-print" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
         <label style="font-size:12px">Matriz: <select id="rmx" style="max-width:330px">${sel}</select></label>
         <label style="font-size:12px;display:flex;gap:4px;align-items:center">Periodo: ${selMes(rmo,'id="rpm"')}${selAnio(ry,'id="rpy"')}</label>
-        <button class="pri" onclick="window.print()">🖨 Imprimir / Guardar PDF</button>
-        <button class="pri" data-a="exprep2">⬇ Exportar Reporte (Excel)</button>
+        <button class="pri" onclick="window.print()">🖨 PDF / Imprimir</button>
+        <button class="pri" onclick="repPptx()" style="background:#c2410c;border-color:#c2410c">📊 PowerPoint</button>
+        <button data-a="exprep2">⬇ Excel</button>
       </div>
     </div>
-    ${multi?`
-    <div class="hk" style="margin-top:14px">
-      <div style="--kc:#0b2545"><b>${pctTxt(A.pctObligTotal)}</b><span>Cumplimiento obligatorias (consolidado)</span></div>
-      <div style="--kc:#1d4e89"><b>${pctTxt(A.pctAllWithNA)}</b><span>Cumplimiento global</span></div>
-      <div style="--kc:#22c55e"><b>${A.obligCumple}/${A.obligTotal}</b><span>Obligatorias que cumplen</span></div>
-      <div style="--kc:#f59e0b"><b>${A.obligProc}</b><span>En proceso</span></div>
-      <div style="--kc:#ef4444"><b>${A.obligNoCumple}</b><span>No cumple</span></div>
-      <div style="--kc:#64748b"><b>${A.obligSin}</b><span>Sin evaluar</span></div>
-      <div style="--kc:#1d4e89"><b>${L.reduce((a,m)=>a+updMes(m,repPer),0)}</b><span>Actualizaciones del periodo</span></div>
-    </div>
+    ${repPlanBar()}
+    ${multi?`${repConsol(L,perTxt)}
     <div class="kbox"><h4>KPIs por matriz · ${esc(perTxt)}</h4><div class="pn"><table>
       <thead><tr><th>Matriz</th><th>Sistema</th><th>Sede / ámbito</th><th>Requisitos</th><th>Obligatorias</th><th>Cumple</th><th>En proceso</th><th>No cumple</th><th>Sin evaluar</th><th>% Cumpl. Oblig.</th><th>% Global</th><th>Actualiz. periodo</th></tr></thead>
       <tbody>${L.map(m=>{const s2=stats(m);return `<tr><td><span class="dot" style="background:${mxColor(m)}"></span><b>${esc(m.nombre)}</b></td><td><span class="sis-b sis-${sisOf(m)}">${SIS[sisOf(m)].short}</span></td><td>${esc(sedeLbl(m))}</td><td>${s2.all}</td><td>${s2.obligTotal}</td><td>${s2.obligCumple}</td><td>${s2.obligProc}</td><td>${s2.obligNoCumple}</td><td>${s2.obligSin}</td><td><b style="color:${mxColor(m)}">${s2.obligTotal?pctTxt(s2.pctObligTotal):'—'}</b><div class="mxc-bar" style="margin:3px 0 0;height:6px"><i style="width:${s2.pctObligTotal*100}%;background:#22c55e"></i></div></td><td>${pctTxt(s2.pctAllWithNA)}</td><td>${updMes(m,repPer)}</td></tr>`}).join('')}
@@ -2342,7 +2312,7 @@ document.addEventListener('change',e=>{
     }
     render(true);
   }else if(c.type==='eval'||c.k==='eval'){
-    const dc=m.cols.findIndex(x=>x.type==='date');
+    const dc=m.cols.findIndex(x=>x.k==='fecha');
     if(dc>=0&&!r.f[dc]&&t.value)r.f[dc]=today();
     render(true);
   }
@@ -2517,7 +2487,7 @@ function newMatrixDlg(sis,sede0){
     else{
       const src=cl.mx.find(x=>x.id===ix.split(':')[1]);
       rows=clone(src.rows).filter(r=>ix.startsWith('full')||r.t==='s');
-      const ev=ECI(src),exi=EXI(src),dc=src.cols.findIndex(x=>x.type==='date'),ob=CI(src,'obs');
+      const ev=ECI(src),exi=EXI(src),dc=src.cols.findIndex(x=>x.k==='fecha'),ob=CI(src,'obs');
       rows.forEach(r=>{delete r.id;if(r.t==='r'){r.plan=[];r._manualCorr=false;r.corr='';if(ev>=0)r.f[ev]=r.f[exi]==='Obligatoria'?'':'NO APLICA';if(dc>=0)r.f[dc]='';if(ob>=0)r.f[ob]=''}});
     }
     const mm=mkMatrix({nombre:q('n')||stdName(sist,sede),sistema:sist,sede,tipo:q('t'),color:q('c'),rows});
@@ -2866,7 +2836,7 @@ function parseGrid(g,m,mk){
     const k=matchKey(c);
     let t=cols.findIndex((x,i)=>!used.has(i)&&((k&&x.k===k)||nz(x.label)===n));
     if(t<0&&mk){
-      cols.push({k:k||'c_'+uid(),label:c,type:k==='eval'?'eval':k==='exig'?'exig':k==='fecha'?'date':'text',w:k?(STD.find(s=>s[0]===k)||[0,0,20])[2]:20});
+      cols.push({k:k||'c_'+uid(),label:c,type:k==='eval'?'eval':k==='exig'?'exig':(k==='fecha'||k==='fpub')?'date':'text',w:k?(STD.find(s=>s[0]===k)||[0,0,20])[2]:20});
       t=cols.length-1;nw++;
     }
     if(t>=0)used.add(t);
@@ -2909,7 +2879,7 @@ function parseGrid(g,m,mk){
       f[exIdx]=normExig(f[exIdx]);
       if(evIdx>=0)f[evIdx]=normEval(f[evIdx],f[exIdx]);
     }
-    if(dc>=0)f[dc]=ndate(f[dc]);
+    cols.forEach((c,j)=>{if(c.type==='date')f[j]=ndate(f[j])});
     const rowObj={t:'r',corr:'',sec:curSec,f,plan:[]};
     if(exD)rowObj.exDet=exD;
     rows.push(rowObj);
@@ -3127,6 +3097,7 @@ function gridFlow(grids,name,updWs,plWs){
         msg+=` · ${nu.length} registros nuevos en el Control de Actualizaciones`;
       }
     }
+    {const nf=fillFpub(m);if(nf)msg+=` · ${nf} fechas de publicación completadas`}
     if(plWs){ensureIds(W);const pr=importPlans(m,plWs);if(pr.n)msg+=` · ${pr.n} planes de acción importados (${pr.l} vinculados a normas)`}
     if(r2.metaFound?.actualizacion)setF(m,'Última actualización',r2.metaFound.actualizacion);
     else setF(m,'Última actualización',today());
@@ -3182,7 +3153,7 @@ async function runExport(m,fmt,o){
     const L=[['ÍNDICE',...o.cols.map(j=>m.cols[j].label),'% PLAN ACCIÓN'].map(q2).join(',')];
     m.rows.forEach(r=>{
       if(r.t==='s'){const a=[r.i,r.n,...o.cols.slice(1).map(()=>''),''];L.push(a.map(q2).join(','))}
-      else L.push([r.corr,...o.cols.map(j=>r.f[j]),r.f[10]==='Obligatoria'?planProgress(r)+'%':'NO APLICA'].map(q2).join(','));
+      else L.push([r.corr,...o.cols.map(j=>r.f[j]),r.f[EXI(m)]==='Obligatoria'?planProgress(r)+'%':'NO APLICA'].map(q2).join(','));
     });
     return saveFile(base+'.csv',new Blob(['\uFEFF'+L.join('\r\n')],{type:'text/csv'}));
   }catch(e){toast('Error al exportar: '+(e&&e.message||e))}
@@ -3395,11 +3366,11 @@ async function xlsxBlob(m,o){
   if(o.u){
     const wsP=wb.addWorksheet('Planes de Acción');
     wsP.columns=[{width:14},{width:42},{width:45},{width:22},{width:14},{width:14},{width:14},{width:35}];
-    const hP=wsP.addRow(['CORRELATIVO','NORMA','ACCIÓN / ACTIVIDAD','RESPONSABLE','FECHA INICIO','FECHA FIN','% AVANCE','EVIDENCIA / SEGUIMIENTO']);
+    const _nj=CI(m,'norma'),_sj=CI(m,'sumilla');const hP=wsP.addRow(['CORRELATIVO','NORMA','ACCIÓN / ACTIVIDAD','RESPONSABLE','FECHA INICIO','FECHA FIN','% AVANCE','EVIDENCIA / SEGUIMIENTO']);
     hP.eachCell(c=>{c.font=fnt({bold:true,color:{argb:'FFFFFFFF'}});c.fill=fill(ac);c.border=bd});
-    m.rows.filter(r=>r.t==='r'&&r.f[10]==='Obligatoria').forEach(r=>{
+    m.rows.filter(r=>r.t==='r'&&r.f[EXI(m)]==='Obligatoria').forEach(r=>{
       (r.plan||[]).forEach(a=>{
-        const rw=wsP.addRow([r.corr,r.f[4]||r.f[3],a.accion,a.resp,a.inicio,a.fin,(Number(a.pct)||0)/100,a.evid||'']);
+        const rw=wsP.addRow([r.corr,r.f[_nj]||r.f[_sj],a.accion,a.resp,a.inicio,a.fin,(Number(a.pct)||0)/100,a.evid||'']);
         rw.getCell(7).numFmt='0%';
         rw.eachCell(c=>{c.border=bd;c.font=fnt({});c.alignment={wrapText:true,vertical:'top'}});
       });
@@ -3909,13 +3880,14 @@ function normGrid(g){
 // Hoja de planes de acción (formato OLATI o los de cada planta)
 function importPlans(m,ws){
   const g=sheetGrid(ws);
-  const h=g.findIndex((r,i)=>i<30&&r.some(x=>nz(x)==='responsable')&&r.some(x=>/^(estado|status)/.test(nz(x))));
+  const h=g.findIndex((r,i)=>i<30&&r.some(x=>/^(estado|status)/.test(nz(x)))&&(r.some(x=>nz(x)==='responsable')||r.some(x=>/^(plan|acci|acuerdo|actividad)/.test(nz(x)))));
   if(h<0)return {n:0,l:0};
   const N=g[h].map(nz),col=(...ks)=>N.findIndex(n=>n&&ks.some(k=>n===k||(k.length>3&&n.startsWith(k))));
-  const jN=col('n','no','nro','item','numero'),jA=col('plandeaccion','planaccion','accion','acuerdo','actividad','descripcion'),jE=col('evidencia'),jR=col('responsable'),
+  const jN=col('n','no','nro','item','numero'),jA=col('plandeaccion','planesdeaccion','planaccion','accion','acuerdo','actividad','descripcion'),jE=col('evidencia'),jR=col('responsable'),
     jFP=col('fechaprogramada','fechadeprogramacion','fechacompromiso','fechadecompromiso','fechafin'),jFE=col('fechadeejecucion','fechasdeejecucion','fechaejecucion','fechadecierre'),
     jS=col('estado','status'),jP=col('avance','porcentaje'),jL=col('normasvinculadas','normavinculada','correlativo','indice'),jI=col('interpretacion'),jG=col('general'),jO=col('observacion','comentario');
-  const fp=jFP>=0?jFP:jFE,fe=jFP>=0?jFE:-1;
+  const jF0=(jFP<0&&jFE<0)?col('fecha'):-1;
+  const fp=jFP>=0?jFP:jFE>=0?jFE:jF0,fe=jFP>=0?jFE:-1;
   const accTxt=jA>=0?jA:jE,evTxt=jA>=0?jE:-1;
   const reqs=m.rows.filter(r=>r.t==='r'),ij=CI(m,'interp');
   const L=accW(m);let n=0,l=0;
@@ -3973,6 +3945,214 @@ function unpackW(p){
 async function gzBytes(str){const st=new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'));return new Uint8Array(await new Response(st).arrayBuffer())}
 async function gunzipText(u8){const st=new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(st).text()}
 
+// =====================================================================
+// ---- FECHA DE PUBLICACIÓN: se completa con la actualización vinculada o con el texto de la norma
+// =====================================================================
+function fillFpub(m){
+  const pj=CI(m,'fpub'),nj=CI(m,'norma');if(pj<0)return 0;
+  const byCorr=new Map();(m.upd||[]).forEach(u=>{if(u.corr&&ISO_RE.test(String(u.fecha||''))&&!byCorr.has(nz(u.corr)))byCorr.set(nz(u.corr),u.fecha)});
+  const re=/(?:fecha(?:\s+de\s+publicaci[oó]n)?|publicad[oa](?:\s+el)?|publicaci[oó]n)\s*:?\s*(\d{1,2}[\/.\-]\d{1,2}[\/.\-](?:19|20)\d\d)/i;
+  let n=0;
+  m.rows.forEach(r=>{if(r.t!=='r'||String(r.f[pj]||'').trim())return;
+    const mm=String(r.f[nj]||'').match(re);
+    const v=mm?ndate(mm[1]):(byCorr.get(nz(r.corr))||'');
+    if(ISO_RE.test(v)){r.f[pj]=v;n++}});
+  return n;
+}
+
+// =====================================================================
+// ---- NAVEGACIÓN POR ENLACE (#mx=…): sirve desde el reporte, el PDF y el PowerPoint
+// =====================================================================
+const repHref=h=>location.href.split('#')[0]+'#'+h;
+function applyHash(){
+  const h=decodeURIComponent(location.hash.slice(1));if(!h||!cl)return;
+  const P=Object.fromEntries(h.split('&').map(x=>{const i=x.indexOf('=');return [x.slice(0,i),x.slice(i+1)]}));
+  const m=P.mx||P.planes||P.upd||P.req?cl.mx.find(x=>x.id===(P.mx||P.planes||P.upd||String(P.req).split('|')[0])):null;
+  if(!m)return;
+  q='';fExig='';fEval='';fSec='';fMainTopic='';colFilters={};page=0;
+  if(P.planes){pMx=m.id;pRow='';pEst='';pResp='';pQ='';pSrc='';tab='planes'}
+  else if(P.upd){cMxId=m.id;cQ='';cEx='';cEv='';cFilt={};cPer=P.per||'';tab='cambios'}
+  else if(P.req){const r=m.rows.find(x=>x.id===String(P.req).split('|')[1]);tab=m.id;if(r)q=String(r.corr).toLowerCase()}
+  else{tab=m.id;if(P.topic)fMainTopic=P.topic;if(P.eval)fEval=P.eval;if(P.exig)fExig=P.exig}
+  try{history.replaceState(null,'',location.href.split('#')[0])}catch(e){}
+  render();window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',applyHash);
+
+// =====================================================================
+// ---- REPORTE MENSUAL (indicadores, gráficos, pendientes, planes y actualizaciones)
+// =====================================================================
+let repPlanMode='abiertos',repPlanOv={};
+const repPlanOn=x=>{const id=x.m.id+'|'+x.a.id;if(id in repPlanOv)return repPlanOv[id];const e=accEstado(x.a);
+  return repPlanMode==='todos'?true:repPlanMode==='abiertos'?e!=='Cerrado':repPlanMode==='vencidos'?e==='Vencido':false};
+const pcN=(a,b)=>b?Math.round(a/b*1000)/10:0;
+const go=(h,t,cls)=>`<a class="rep-go ${cls||''}" href="#${h}" title="Abrir en el dashboard">${t}</a>`;
+function repPend(m){
+  const ex=EXI(m),ev=ECI(m);
+  return m.rows.filter(r=>r.t==='r'&&r.f[ex]==='Obligatoria'&&['NO CUMPLE','EN PROCESO'].includes(String(r.f[ev]).toUpperCase()))
+    .sort((a,b)=>(String(a.f[ev]).toUpperCase()==='NO CUMPLE'?0:1)-(String(b.f[ev]).toUpperCase()==='NO CUMPLE'?0:1));
+}
+function barsSVG(rows,w){ // rows: [{label,c,p,nc,sin,tot,href}]
+  w=w||560;const lh=30,H=rows.length*lh+8,lw=Math.min(230,w*0.42),bw=w-lw-70;
+  return `<svg viewBox="0 0 ${w} ${H}" width="100%" style="max-width:${w}px" role="img">${rows.map((r,i)=>{const y=i*lh+4,t=r.tot||1;let x=lw;
+    const seg=(v,c)=>{const ww=v/t*bw;const o=`<rect x="${x}" y="${y+5}" width="${Math.max(0,ww)}" height="16" fill="${c}" rx="2"/>`;x+=ww;return o};
+    const pct=r.tot?Math.round(r.c/r.tot*1000)/10:0;
+    return `<a href="${r.href||'#'}"><text x="${lw-8}" y="${y+17}" text-anchor="end" font-size="11.5" fill="#334155">${esc(String(r.label).slice(0,34))}</text>
+      <rect x="${lw}" y="${y+5}" width="${bw}" height="16" fill="#e8edf3" rx="2"/>${seg(r.c,'#22c55e')}${seg(r.p,'#f59e0b')}${seg(r.nc,'#ef4444')}
+      <text x="${lw+bw+8}" y="${y+17}" font-size="12" font-weight="700" fill="#0f2340">${r.tot?pct+'%':'—'}</text></a>`}).join('')}</svg>`;
+}
+function repBlock(m,per,perTxt,first,multi){
+  m.upd.forEach(u=>completeUpd(m,u));
+  const st=stats(m),c=mxColor(m),sk=sisOf(m),ev=ECI(m),nj=CI(m,'norma'),aj=CI(m,'articulo'),rj=CI(m,'resp'),pj=CI(m,'fpub');
+  const perUpd=m.upd.filter(u=>u.pm===per).sort((a,b)=>String(b.fecha).localeCompare(String(a.fecha)));
+  const items=accItems([m]),K=accKpi(items),sel=items.filter(repPlanOn),pend=repPend(m);
+  const [py,pmo]=per.split('-').map(Number),perLbl=periodoLabel(py,pmo,'');
+  const topics=mainTopics(m).map(t=>{const b=st.byTopic[t.id]||{obligTotal:0,c:0,p:0,nc:0,sin:0};return{label:t.label,c:b.c,p:b.p,nc:b.nc,sin:b.sin,tot:b.obligTotal,href:'#mx='+m.id+'&topic='+t.id}});
+  const tile=(v,lbl,sub,col,h)=>`<a class="rk" href="#${h}" style="--kc:${col}"><b>${v}</b><span>${lbl}</span>${sub?`<i>${sub}</i>`:''}</a>`;
+  const ring=(v,col)=>`<div class="pl-ring" style="--v:${v==null?0:v};--c:${col};width:70px;height:70px;flex:0 0 70px"><span style="font-size:15px">${v==null?'—':v+'%'}</span></div>`;
+  return `<section class="rep-blk ${first?'first':''}" style="--mc:${c}">
+    <div class="rep-blk-h"><div><div class="t">${esc(mxTitle(m))}</div><div class="mu">${SIS[sk].icon} ${SIS[sk].label} · 📍 ${esc(sedeLbl(m))} · ${st.all} requisitos · última actualización ${esc(fmtES(fieldV(m,'Última actualización')||''))}</div></div>
+      <div class="rep-acts">${go('mx='+m.id,'Abrir matriz →','pri')}</div></div>
+    <div class="rk-row">
+      ${tile(st.obligTotal?pctTxt(st.pctObligTotal):'—','Cumplimiento obligatorias',`${st.obligCumple} de ${st.obligTotal}`,c,'mx='+m.id+'&exig=Obligatoria')}
+      ${tile(pctTxt(st.pctAllWithNA),'Cumplimiento global',`${st.all} requisitos`,'#1d4e89','mx='+m.id)}
+      ${tile(st.obligProc,'En proceso','obligatorias','#d97706','mx='+m.id+'&eval=EN PROCESO')}
+      ${tile(st.obligNoCumple,'No cumple','obligatorias','#dc2626','mx='+m.id+'&eval=NO CUMPLE')}
+      ${tile(st.obligSin,'Sin evaluar','obligatorias','#64748b','mx='+m.id+'&eval=-')}
+      ${tile(K.pctFecha==null?'—':K.pctFecha+'%','Planes de acción a la fecha',`${K.cumpl}/${K.prog} · ${K.venc} vencidos`,'#c2410c','planes='+m.id)}
+      ${tile(perUpd.length,'Actualizaciones',esc(perTxt),'#0f766e','upd='+m.id+'&per='+encodeURIComponent(perLbl))}
+    </div>
+    <div class="rep-grid">
+      <div class="kbox"><h4>Estado de las obligatorias</h4>
+        <div class="donut-wrap">${donutSVG(st)}<div class="lg" style="font-size:12.5px;line-height:1.9">
+          <div><span class="dot" style="background:#22c55e"></span>Cumple <b>${st.obligCumple}</b> (${pcN(st.obligCumple,st.obligTotal)}%)</div>
+          <div><span class="dot" style="background:#f59e0b"></span>En proceso <b>${st.obligProc}</b> (${pcN(st.obligProc,st.obligTotal)}%)</div>
+          <div><span class="dot" style="background:#ef4444"></span>No cumple <b>${st.obligNoCumple}</b> (${pcN(st.obligNoCumple,st.obligTotal)}%)</div>
+          <div><span class="dot" style="background:#cbd5e1"></span>Sin evaluar <b>${st.obligSin}</b> (${pcN(st.obligSin,st.obligTotal)}%)</div>
+          <div class="mu">No aplica (ref./inf.): ${st.noAplica}</div></div></div></div>
+      <div class="kbox"><h4>Cumplimiento por tema <span class="mu" style="text-transform:none;font-weight:500">clic para ver el detalle</span></h4>${topics.length?barsSVG(topics):'<p class="mu">Sin temas.</p>'}
+        <table class="st-tbl rep-mini" style="margin-top:6px"><thead><tr><th>Tema</th><th>Oblig.</th><th>Cumple</th><th>En proc.</th><th>No cumple</th><th>Sin eval.</th><th>%</th></tr></thead>
+        <tbody>${topics.map(t=>`<tr><td><a href="${t.href}">${esc(t.label)}</a></td><td>${t.tot}</td><td>${t.c}</td><td>${t.p}</td><td>${t.nc}</td><td>${t.sin}</td><td><b>${t.tot?pcN(t.c,t.tot)+'%':'—'}</b></td></tr>`).join('')}</tbody></table></div>
+    </div>
+    <div class="kbox" style="margin-top:12px"><h4>Obligatorias pendientes (${pend.length}) ${pend.length?go('mx='+m.id+'&eval=NO CUMPLE','Ver no cumple →')+' '+go('mx='+m.id+'&eval=EN PROCESO','Ver en proceso →'):''}</h4>
+      ${pend.length?`<div class="pn"><table><thead><tr><th>Correlativo</th><th>Norma</th><th>Artículo</th>${pj>=0?'<th>Publicación</th>':''}<th>Evaluación</th><th>Responsable</th><th class="no-print"></th></tr></thead><tbody>
+        ${pend.slice(0,12).map(r=>`<tr><td><b>${esc(r.corr)}</b></td><td>${esc(String(r.f[nj]||'').split('\n')[0])}</td><td>${esc(r.f[aj]||'')}</td>${pj>=0?`<td>${esc(fmtES(r.f[pj]||''))}</td>`:''}<td><span class="${ecls(r.f[ev])}" style="padding:2px 6px;border-radius:4px;font-weight:700">${esc(r.f[ev])}</span></td><td>${esc(r.f[rj]||'')}</td><td class="no-print">${go('req='+m.id+'|'+r.id,'Ver')}</td></tr>`).join('')}
+      </tbody></table></div>${pend.length>12?`<div class="mu" style="margin-top:4px">+ ${pend.length-12} más en la matriz.</div>`:''}`:'<p class="mu">✓ No hay obligatorias en «No cumple» ni «En proceso».</p>'}
+    </div>
+    <div class="kbox" style="margin-top:12px"><h4>Planes de acción · ${sel.length} incluido(s) en el reporte de ${items.length} ${go('planes='+m.id,'Ver seguimiento →')}</h4>
+      ${items.length?`<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:8px">${ring(K.pctFecha,K.pctFecha==null?'#94a3b8':K.pctFecha>=90?'#16a34a':K.pctFecha>=70?'#d97706':'#dc2626')}
+        <div class="mu" style="font-size:12.5px"><b style="color:#0f2340">${K.pctFecha==null?'—':K.pctFecha+'%'}</b> cumplimiento a la fecha (${K.cumpl} cerrados de ${K.prog} programados) · avance general <b>${K.avg}%</b><br>
+        <span style="color:#16a34a">● ${K.cerr} cerrados</span> · <span style="color:#d97706">● ${K.proc} en proceso</span> · <span style="color:#2563eb">● ${K.abie} abiertos</span> · <span style="color:#dc2626">● ${K.venc} vencidos</span></div></div>
+        <div class="pn"><table><thead><tr><th class="no-print">Incluir</th><th>N°</th><th>Plan / acción</th><th>Responsable</th><th>F. programada</th><th>Estado</th><th>% Avance</th><th>Normas</th></tr></thead><tbody>
+        ${items.map(x=>{const on=repPlanOn(x),e=accEstado(x.a),p=accPct(x.a);return `<tr class="${on?'':'rep-off'}"><td class="no-print" style="text-align:center"><input type="checkbox" data-rpl="${x.m.id}|${x.a.id}" ${on?'checked':''}></td><td>${esc(x.a.n||'')}</td><td>${esc(x.a.accion||'')}</td><td>${esc(x.a.resp||'')}</td><td>${x.a.fprog?fmtES(x.a.fprog):'—'}</td>
+          <td><b style="color:${EST_COL[e]}">${e}</b></td><td><b>${p}%</b><div class="pa-mini"><i style="width:${p}%"></i></div></td><td>${x.general&&!x.links.length?'General':x.links.map(id=>{const r=rowById(m,id);return r?`<a href="#req=${m.id}|${id}">${esc(r.corr)}</a>`:''}).join(', ')}</td></tr>`}).join('')}
+        </tbody></table></div>`:'<p class="mu">No hay planes de acción registrados en esta matriz.</p>'}
+    </div>
+    <div class="kbox" style="margin-top:12px"><h4>Actualizaciones normativas · ${esc(perTxt)} (${perUpd.length}) ${go('upd='+m.id+'&per='+encodeURIComponent(perLbl),'Ver control de actualizaciones →')}</h4>
+      ${perUpd.length?`<div class="pn"><table><thead><tr><th>Publicación</th><th>Tipo</th><th>Norma</th><th>Exigencia</th><th>Vínculo en matriz</th></tr></thead><tbody>
+        ${perUpd.map(u=>{const r=u.corr&&m.rows.find(x=>x.t==='r'&&nz(x.corr)===nz(u.corr));return `<tr><td>${esc(fmtES(u.fecha))}</td><td>${esc(u.tipoCambio)}</td><td>${esc(String(u.norma||'').split('\n')[0])}</td><td>${esc(u.exigencia)}</td><td>${r?`<a href="#req=${m.id}|${r.id}"><b>${esc(u.corr)}</b></a>`:'<span class="mu">Nueva (sin vincular)</span>'}</td></tr>`}).join('')}
+      </tbody></table></div>`:`<p class="mu">Sin actualizaciones registradas en ${esc(perTxt)}.</p>`}
+    </div>
+  </section>`;
+}
+function repPlanBar(){
+  return `<div class="fbar no-print" style="margin-top:10px"><b style="font-size:12px;color:var(--navy)">Planes de acción en el reporte:</b>
+    ${[['todos','Todos'],['abiertos','Abiertos y vencidos'],['vencidos','Solo vencidos'],['ninguno','Ninguno']].map(([k,t])=>`<button class="pill ${repPlanMode===k?'on':''}" data-rpm="${k}">${t}</button>`).join('')}
+    <span class="mu">También puedes marcar o desmarcar cada plan. Lo que elijas sale en el PDF y en el PowerPoint.</span></div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rpm]');if(!b)return;repPlanMode=b.dataset.rpm;repPlanOv={};renderReporte()});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.rpl)return;repPlanOv[t.dataset.rpl]=t.checked;t.closest('tr').classList.toggle('rep-off',!t.checked)});
+function repConsol(L,perTxt){
+  const rows=L.map(m=>{const s=stats(m);return{label:m.nombre.replace('Matriz Legal ',''),c:s.obligCumple,p:s.obligProc,nc:s.obligNoCumple,sin:s.obligSin,tot:s.obligTotal,href:'#mx='+m.id}});
+  const A=aggStats(L),K=accKpi(accItems(L));
+  return `<div class="rk-row" style="margin-top:14px">
+      <div class="rk" style="--kc:#0b2545"><b>${pctTxt(A.pctObligTotal)}</b><span>Cumplimiento obligatorias</span><i>${A.obligCumple} de ${A.obligTotal}</i></div>
+      <div class="rk" style="--kc:#1d4e89"><b>${pctTxt(A.pctAllWithNA)}</b><span>Cumplimiento global</span><i>${A.all} requisitos</i></div>
+      <div class="rk" style="--kc:#d97706"><b>${A.obligProc}</b><span>En proceso</span></div>
+      <div class="rk" style="--kc:#dc2626"><b>${A.obligNoCumple}</b><span>No cumple</span></div>
+      <div class="rk" style="--kc:#64748b"><b>${A.obligSin}</b><span>Sin evaluar</span></div>
+      <a class="rk" href="#planes=${L[0].id}" style="--kc:#c2410c"><b>${K.pctFecha==null?'—':K.pctFecha+'%'}</b><span>Planes de acción a la fecha</span><i>${K.cumpl}/${K.prog} · ${K.venc} vencidos</i></a>
+      <div class="rk" style="--kc:#0f766e"><b>${L.reduce((a,m)=>a+updMes(m,repPer),0)}</b><span>Actualizaciones</span><i>${esc(perTxt)}</i></div>
+    </div>
+    <div class="kbox"><h4>Cumplimiento de obligatorias por matriz <span class="mu" style="text-transform:none;font-weight:500">clic para abrir la matriz</span></h4>${barsSVG(rows,760)}</div>`;
+}
+
+// =====================================================================
+// ---- REPORTE EN POWERPOINT (PptxGenJS)
+// =====================================================================
+function loadPptx(){return window.PptxGenJS?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/PptxGenJS/3.12.0/pptxgen.bundle.js';s.onload=ok;s.onerror=()=>ko(new Error('No se pudo cargar el generador de PowerPoint (revisa la conexión)'));document.head.appendChild(s)})}
+async function repPptx(){
+  try{
+    toast('Generando PowerPoint…');await loadPptx();
+    const L=repList(),[ry,rmo]=repPer.split('-').map(Number),perTxt=`${cap(MESN[rmo])} ${ry}`,perLbl=periodoLabel(ry,rmo,'');
+    L.forEach(m=>m.upd.forEach(u=>completeUpd(m,u)));
+    const P=new PptxGenJS();P.layout='LAYOUT_WIDE';P.author=W.brand.name;P.title='Reporte mensual '+perTxt;
+    const NAV='0F2340',MU='64748B',hx=c=>String(c||'#005eb8').replace('#','').toUpperCase(),logo=exportLogo();
+    const FONT='Calibri';
+    P.defineSlideMaster({title:'OL',background:{color:'FFFFFF'},objects:[
+      {rect:{x:0,y:7.1,w:13.33,h:0.4,fill:{color:'F3F5F9'}}},
+      {text:{text:`${W.brand.name} · ${cl.name} · Reporte mensual ${perTxt}`,options:{x:0.4,y:7.12,w:10,h:0.35,fontSize:9,color:MU,fontFace:FONT}}}],
+      slideNumber:{x:12.5,y:7.12,w:0.6,h:0.35,fontSize:9,color:MU}});
+    const head=(s,t,sub,col)=>{s.addShape(P.ShapeType.rect,{x:0,y:0,w:0.12,h:1.0,fill:{color:col||NAV}});
+      s.addText(t,{x:0.35,y:0.18,w:10.3,h:0.5,fontSize:22,bold:true,color:NAV,fontFace:FONT});
+      if(sub)s.addText(sub,{x:0.35,y:0.66,w:10.3,h:0.32,fontSize:11.5,color:MU,fontFace:FONT});
+      try{s.addImage({data:logo,x:11.3,y:0.15,w:1.7,h:0.6,sizing:{type:'contain',w:1.7,h:0.6}})}catch(e){}};
+    const kpis=(s,arr,y)=>{const w=(12.6-(arr.length-1)*0.15)/arr.length;arr.forEach((k,i)=>{const x=0.35+i*(w+0.15);
+      s.addShape(P.ShapeType.roundRect,{x,y,w,h:1.15,fill:{color:'FFFFFF'},line:{color:'E3E8EF'},rectRadius:0.08});
+      s.addShape(P.ShapeType.rect,{x,y,w,h:0.07,fill:{color:hx(k[3])}});
+      s.addText(String(k[0]),{x:x+0.12,y:y+0.14,w:w-0.24,h:0.5,fontSize:24,bold:true,color:hx(k[3]),fontFace:FONT});
+      s.addText(k[1],{x:x+0.12,y:y+0.62,w:w-0.24,h:0.28,fontSize:10.5,bold:true,color:'334155',fontFace:FONT});
+      if(k[2])s.addText(k[2],{x:x+0.12,y:y+0.86,w:w-0.24,h:0.24,fontSize:9,color:MU,fontFace:FONT})})};
+    const link=(s,t,h)=>s.addText([{text:t,options:{hyperlink:{url:repHref(h),tooltip:'Abrir en el dashboard'},color:'1D4ED8',underline:true}}],{x:6.9,y:0.7,w:4.3,h:0.3,fontSize:10.5,align:'right',fontFace:FONT});
+    const tbl=(s,head,rows,y,colW)=>{const H=head.map(t=>({text:t,options:{bold:true,color:'FFFFFF',fill:{color:NAV},fontSize:10}}));
+      s.addTable([H,...rows.map(r=>r.map(v=>({text:String(v==null?'':v),options:{fontSize:9.5}})))],{x:0.35,y,w:12.6,colW,fontFace:FONT,border:{type:'solid',pt:0.5,color:'D5DCE5'},autoPage:true,autoPageRepeatHeader:true,autoPageSlideStartY:1.15,newSlideStartY:1.15,valign:'top'})};
+    // portada
+    let s=P.addSlide();s.background={color:NAV};
+    s.addShape(P.ShapeType.rect,{x:0,y:0,w:0.35,h:7.5,fill:{color:hx(cl.color)}});
+    try{s.addShape(P.ShapeType.roundRect,{x:0.9,y:0.8,w:2.6,h:1.0,fill:{color:'FFFFFF'},rectRadius:0.1});s.addImage({data:logo,x:1.0,y:0.88,w:2.4,h:0.84,sizing:{type:'contain',w:2.4,h:0.84}})}catch(e){}
+    s.addText('REPORTE MENSUAL DE CUMPLIMIENTO LEGAL',{x:0.9,y:2.4,w:11,h:0.7,fontSize:32,bold:true,color:'FFFFFF',fontFace:FONT});
+    const scope=rMxId==='*'?'Todas las matrices (consolidado)':rMxId==='*SGA'?'Matrices SGA · Medio Ambiente':rMxId==='*SGSST'?'Matrices SGSST · Seguridad y Salud en el Trabajo':L[0].nombre;
+    s.addText(scope,{x:0.9,y:3.15,w:11,h:0.5,fontSize:18,color:'C7D7EA',fontFace:FONT});
+    s.addText(`Periodo: ${perTxt}`,{x:0.9,y:3.8,w:11,h:0.5,fontSize:20,bold:true,color:'FFFFFF',fontFace:FONT});
+    s.addText(`${cl.name} · Elaborado por ${W.brand.name} · ${fmtES(today())}`,{x:0.9,y:6.4,w:11,h:0.4,fontSize:12,color:'C7D7EA',fontFace:FONT});
+    // consolidado
+    if(L.length>1){
+      const A=aggStats(L),K=accKpi(accItems(L));s=P.addSlide({masterName:'OL'});head(s,'Resumen consolidado',`${L.length} matrices · ${perTxt}`);
+      kpis(s,[[pctTxt(A.pctObligTotal),'Cumplimiento oblig.',`${A.obligCumple} de ${A.obligTotal}`,'#0b2545'],[pctTxt(A.pctAllWithNA),'Cumplimiento global',`${A.all} requisitos`,'#1d4e89'],[A.obligProc,'En proceso','','#d97706'],[A.obligNoCumple,'No cumple','','#dc2626'],[A.obligSin,'Sin evaluar','','#64748b'],[K.pctFecha==null?'—':K.pctFecha+'%','Planes a la fecha',`${K.venc} vencidos`,'#c2410c']],1.15);
+      const lab=L.map(m=>m.nombre.replace('Matriz Legal ',''));
+      s.addChart(P.ChartType.bar,[{name:'Cumple',labels:lab,values:L.map(m=>stats(m).obligCumple)},{name:'En proceso',labels:lab,values:L.map(m=>stats(m).obligProc)},{name:'No cumple',labels:lab,values:L.map(m=>stats(m).obligNoCumple)},{name:'Sin evaluar',labels:lab,values:L.map(m=>stats(m).obligSin)}],
+        {x:0.35,y:2.5,w:7.4,h:4.4,barDir:'bar',barGrouping:'percentStacked',chartColors:['22C55E','F59E0B','EF4444','CBD5E1'],showLegend:true,legendPos:'b',legendFontSize:10,catAxisLabelFontSize:10,valAxisLabelFontSize:9,catAxisOrientation:'maxMin',valAxisHidden:false});
+      s.addTable([[{text:'Matriz',options:{bold:true,color:'FFFFFF',fill:{color:NAV}}},{text:'% Oblig.',options:{bold:true,color:'FFFFFF',fill:{color:NAV}}},{text:'Actualiz.',options:{bold:true,color:'FFFFFF',fill:{color:NAV}}}],
+        ...L.map(m=>{const st=stats(m);return [{text:m.nombre.replace('Matriz Legal ',''),options:{hyperlink:{url:repHref('mx='+m.id)},color:'1D4ED8'}},st.obligTotal?pctTxt(st.pctObligTotal):'—',String(updMes(m,repPer))]})],
+        {x:8.0,y:2.5,w:4.95,colW:[3.0,1.0,0.95],fontSize:9.5,fontFace:FONT,border:{type:'solid',pt:0.5,color:'D5DCE5'}});
+    }
+    // por matriz
+    for(const m of L){
+      const st=stats(m),col=mxColor(m),items=accItems([m]),K=accKpi(items),sel=items.filter(repPlanOn),pend=repPend(m),perUpd=m.upd.filter(u=>u.pm===repPer);
+      const nj=CI(m,'norma'),aj=CI(m,'articulo'),ev=ECI(m),rj=CI(m,'resp'),pj=CI(m,'fpub');
+      s=P.addSlide({masterName:'OL'});head(s,mxTitle(m),`${SIS[sisOf(m)].label} · ${sedeLbl(m)} · ${st.all} requisitos · ${perTxt}`,hx(col));
+      kpis(s,[[st.obligTotal?pctTxt(st.pctObligTotal):'—','Cumplimiento oblig.',`${st.obligCumple} de ${st.obligTotal}`,col],[pctTxt(st.pctAllWithNA),'Cumplimiento global','','#1d4e89'],[st.obligProc,'En proceso','','#d97706'],[st.obligNoCumple,'No cumple','','#dc2626'],[st.obligSin,'Sin evaluar','','#64748b'],[K.pctFecha==null?'—':K.pctFecha+'%','Planes a la fecha',`${K.cumpl}/${K.prog} · ${K.venc} venc.`,'#c2410c'],[perUpd.length,'Actualizaciones',perTxt,'#0f766e']],1.15);
+      s.addChart(P.ChartType.doughnut,[{name:'Obligatorias',labels:['Cumple','En proceso','No cumple','Sin evaluar'],values:[st.obligCumple,st.obligProc,st.obligNoCumple,st.obligSin]}],
+        {x:0.35,y:2.5,w:4.3,h:4.0,holeSize:58,chartColors:['22C55E','F59E0B','EF4444','CBD5E1'],showLegend:true,legendPos:'b',legendFontSize:10,dataLabelColor:'FFFFFF',showPercent:true,showValue:false,dataLabelFontSize:9,showTitle:true,title:'Estado de las obligatorias',titleFontSize:12,titleColor:NAV});
+      const T=mainTopics(m).map(t=>({l:t.label.slice(0,38),b:st.byTopic[t.id]||{c:0,p:0,nc:0,sin:0}}));
+      if(T.length)s.addChart(P.ChartType.bar,[{name:'Cumple',labels:T.map(t=>t.l),values:T.map(t=>t.b.c)},{name:'En proceso',labels:T.map(t=>t.l),values:T.map(t=>t.b.p)},{name:'No cumple',labels:T.map(t=>t.l),values:T.map(t=>t.b.nc)},{name:'Sin evaluar',labels:T.map(t=>t.l),values:T.map(t=>t.b.sin)}],
+        {x:4.85,y:2.5,w:8.1,h:4.0,barDir:'bar',barGrouping:'stacked',chartColors:['22C55E','F59E0B','EF4444','CBD5E1'],showLegend:true,legendPos:'b',legendFontSize:10,catAxisLabelFontSize:9.5,valAxisLabelFontSize:9,catAxisOrientation:'maxMin',showTitle:true,title:'Obligatorias por tema del índice',titleFontSize:12,titleColor:NAV});
+      link(s,'🔗 Ver esta matriz en el dashboard','mx='+m.id,6.62);
+      if(pend.length){s=P.addSlide({masterName:'OL'});head(s,'Obligatorias pendientes',`${mxTitle(m)} · ${pend.length} en «No cumple» o «En proceso»`,hx(col));
+        tbl(s,['Correlativo','Norma','Artículo','Publicación','Evaluación','Responsable'],pend.slice(0,40).map(r=>[r.corr,String(r.f[nj]||'').split('\n')[0].slice(0,110),String(r.f[aj]||'').slice(0,40),pj>=0?fmtES(r.f[pj]||''):'',r.f[ev],r.f[rj]||'']),1.15,[1.2,5.0,1.8,1.2,1.4,2.0]);
+        link(s,'🔗 Ver pendientes en el dashboard','mx='+m.id+'&eval=NO CUMPLE',6.62)}
+      if(items.length&&sel.length){s=P.addSlide({masterName:'OL'});head(s,'Planes de acción',`${mxTitle(m)} · ${sel.length} plan(es) · cumplimiento a la fecha ${K.pctFecha==null?'—':K.pctFecha+'%'} · avance general ${K.avg}% · ${K.venc} vencidos`,hx(col));
+        tbl(s,['N°','Plan / acción','Responsable','F. programada','Estado','% Avance','Normas vinculadas'],sel.map(x=>[x.a.n||'',String(x.a.accion||'').slice(0,160),x.a.resp||'',x.a.fprog?fmtES(x.a.fprog):'—',accEstado(x.a),accPct(x.a)+'%',x.general&&!x.links.length?'General':x.links.map(id=>(rowById(m,id)||{}).corr||'').filter(Boolean).join(', ')]),1.15,[0.5,5.2,1.9,1.3,1.1,0.9,1.7]);
+        link(s,'🔗 Ver seguimiento de planes en el dashboard','planes='+m.id,6.62)}
+      if(perUpd.length){s=P.addSlide({masterName:'OL'});head(s,'Actualizaciones normativas del periodo',`${mxTitle(m)} · ${perTxt} · ${perUpd.length} registro(s)`,hx(col));
+        tbl(s,['Publicación','Tipo','Norma','Exigencia','Correlativo'],perUpd.map(u=>[fmtES(u.fecha),u.tipoCambio,String(u.norma||'').split('\n')[0].slice(0,140),u.exigencia,u.corr||'Nueva']),1.15,[1.3,2.0,6.5,1.4,1.4]);
+        link(s,'🔗 Ver control de actualizaciones en el dashboard','upd='+m.id+'&per='+encodeURIComponent(perLbl),6.62)}
+    }
+    const fn=`Reporte_mensual_${nz(L.length>1?scope:L[0].nombre).slice(0,40)}_${repPer}.pptx`;
+    await P.writeFile({fileName:fn});toast('PowerPoint generado');
+  }catch(e){console.error(e);toast('No se pudo generar el PowerPoint: '+e.message)}
+}
+
 let tmr;
 function save(){
   cloud.dirty=true;clearTimeout(tmr);setStatus('wait','Guardando…');
@@ -3987,11 +4167,12 @@ async function flush(){
     const L=snapW();
     try{await idbSet(J(L))}catch(e){}                       // copia local de respaldo
     if(!dbRef||!cloud.ok){setStatus('off','Modo local: cambios guardados solo en este equipo');return}
-    let merged=null,newRev=0;
+    let merged=null,newRev=0,others=false;
     await fdb.runTransaction(async tx=>{
       const s=await tx.get(dbRef);
       let F=null,r0=0;
       if(s.exists){F=await decFull(s.data(),ref=>tx.get(ref));r0=s.data().rev||0}
+      others=!!(F&&cloud.base&&J(F)!==J(cloud.base));
       merged=F?(cloud.base?mergeW(cloud.base,L,F):F):L;
       const p=await enc(merged);
       newRev=r0+1;
@@ -4006,7 +4187,7 @@ async function flush(){
       }
     });
     cloud.rev=newRev;
-    if(!cloud.dirty&&J(merged)!==J(L)){cloud.base=clone(merged);W=merged;relink();renderSafe();toast('Se incorporaron cambios de otros usuarios')}
+    if(!cloud.dirty&&others&&J(merged)!==J(L)){cloud.base=clone(merged);W=merged;relink();renderSafe();toast('Se incorporaron cambios de otros usuarios')}
     else cloud.base=clone(cloud.dirty?L:merged);
     setStatus('ok','Guardado en la base compartida · '+hhmm());
   }catch(e){
@@ -4057,13 +4238,13 @@ function listen(){
   if(applySeedAdds(W))setTimeout(save,0);
   W.brand=W.brand||{name:'OLATI Consulting',foot:'OLATI Consulting · Servicio de Gestión Legal para Saint-Gobain',logo:''};
   cl=W.cl.find(c=>c.id===W.cur)||W.cl[0];tab='home';
-  render();
+  render();applyHash();
   if(!dbRef){setStatus('off','Modo local: no se pudo cargar Firebase');return}
   setStatus('wait','Conectando con la base compartida…');
   try{
     const snap=await Promise.race([dbRef.get(),new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('timeout'),{code:'timeout'})),20000))]);
     if(snap.exists){
-      const d=snap.data();W=await decFull(d,ref=>ref.get());cloud.base=clone(W);cloud.rev=d.rev||0;relink();render();
+      const d=snap.data();W=await decFull(d,ref=>ref.get());cloud.base=clone(W);cloud.rev=d.rev||0;relink();render();applyHash();
       cloud.ok=true;setStatus('ok','Conectado a la base compartida · '+hhmm());
     }else{
       W=seedWS();applySeedAdds(W);cl=W.cl[0];tab='home';render();       // primera vez: se publica la matriz base
