@@ -2847,11 +2847,12 @@ function parseGrid(g,m,mk){
   for(let r=0;r<h;r++){
     const rowStr=g[r].join(' ');
     if(/actualizaci[oó]n/i.test(rowStr)){
-      const v=g[r].find((x,idx)=>idx>0&&x&&!/actualizaci|estado|cumple/i.test(x));
+      const v=g[r].find((x,idx)=>idx>0&&idx<10&&x&&!/actualizaci|estado|cumple/i.test(x));
       if(v)metaFound.actualizacion=ndate(v);
     }
+    if(/seguridad y salud/i.test(rowStr))metaFound.sis='SGSST';else if(/medio ambiente/i.test(rowStr)&&!metaFound.sis)metaFound.sis='SGA';
     if(/sede/i.test(rowStr)){
-      const v=g[r].find((x,idx)=>idx>0&&x&&!/sede|cumple|proceso/i.test(x));
+      const v=g[r].find((x,idx)=>idx>0&&idx<10&&x&&!/sede|cumple|proceso|escribe|elige/i.test(x));
       if(v)metaFound.sede=v;
     }
   }
@@ -3083,6 +3084,10 @@ function gridFlow(grids,name,updWs,plWs){
   const nReq0=m.rows.filter(r=>r.t==='r').length;
 
   dlg(`<h3 style="margin:0">Importar a «${esc(m.nombre)}»</h3>
+    ${(()=>{const mf=res.metaFound||{},w=[],ms=sedeLbl(m);
+      if(mf.sede&&ms!=='Sede por asignar'&&!nz(ms).includes(nz(mf.sede))&&!nz(mf.sede).includes(nz(ms)))w.push(`la SEDE del archivo es <b>${esc(mf.sede)}</b> y la matriz abierta es de <b>${esc(ms)}</b>`);
+      if(mf.sis&&mf.sis!==sisOf(m))w.push(`el archivo es una matriz <b>${mf.sis}</b> y la matriz abierta es <b>${sisOf(m)}</b>`);
+      return w.length?`<div style="background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;border-radius:8px;padding:8px 10px">⚠ <b>Posible cruce de información:</b> ${w.join(' y ')}. Cancela y abre la matriz correcta antes de importar.</div>`:(mf.sede||mf.sis?`<div style="background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:8px;padding:6px 10px">✓ El archivo corresponde a esta matriz${mf.sis?' ('+mf.sis+(mf.sede?' · '+esc(mf.sede):'')+')':''}.</div>`:'')})()}
     <p style="margin:0">Archivo «${esc(name)}»: <b>${nr}</b> requisitos y <b>${res.rows.length-nr}</b> temas del índice${importedUpds.length?` + <b>${importedUpds.length}</b> registros de actualizaciones`:''}.</p>
     ${res.nw?`<label><input type="checkbox" name="nc" checked> Crear ${res.nw} columna(s) nueva(s)</label>`:''}
     <label style="border:1px solid var(--ac);border-radius:8px;padding:8px;background:var(--hd)"><input type="radio" name="md" value="mrg" ${nReq0?'checked':''}> <b>Fusionar / actualizar (recomendado)</b><br>
