@@ -369,6 +369,84 @@ table.pl-t{table-layout:fixed;width:max-content}table.pl-t td{white-space:pre-wr
 .pl-req{display:block;font-size:12px;padding:3px 8px;border-bottom:1px solid #f1f5f9;cursor:pointer;font-weight:400}
 .pl-req.on{background:#ecfdf5}.pl-req:hover{background:#f1f6ff}
 @media(max-width:900px){.pl-kpis{grid-template-columns:1fr}}
+
+/* =====================================================================
+   OLATI · Panel de control (diseño limpio)
+   ===================================================================== */
+:root{--bg:#f3f5f9;--bd:#e3e8ef;--mu:#64748b;--navy:#0f2340;--card-sh:0 1px 2px rgba(15,23,42,.04),0 4px 14px rgba(15,23,42,.04)}
+body{background:var(--bg);font-size:13.5px}
+.pg{background:transparent;padding:16px 20px 48px}
+.card{border:1px solid var(--bd);border-radius:14px;box-shadow:var(--card-sh);padding:16px 18px}
+button{border-radius:8px;border-color:var(--bd)}
+button:hover{background:#f6f8fb}
+button.pri{box-shadow:0 1px 2px rgba(15,23,42,.08)}
+input,select,textarea{border-radius:8px;border-color:var(--bd)}
+/* barra superior */
+.top{background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--bd);box-shadow:none;padding:8px 18px;gap:6px}
+.top::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ac);opacity:.85}
+.top button,.top select,.top .c-pick{font-size:12.5px;padding:4px 10px;border-radius:8px}
+.top h1{font-size:14.5px;letter-spacing:-.1px}
+/* menú lateral */
+#nav{background:#0f2035;padding:12px 10px 30px}
+#nav button.nv{padding:6px 9px;font-size:12.8px;border-radius:8px}
+#nav button.nv.on{background:rgba(255,255,255,.95)}
+#nav details{background:transparent;margin:2px 0}
+#nav summary{padding:6px 8px;font-size:12.8px}
+#nav details details{margin-left:8px}
+#nav .g-SGA>summary,#nav .g-SGSST>summary,#nav .g-sede>summary{border-left-width:3px}
+#nav .nv-sec{margin:14px 6px 6px;font-size:10px;color:#7f9bbd}
+/* inicio */
+.home-hero{background:#fff;color:var(--navy);border:1px solid var(--bd);box-shadow:var(--card-sh);border-radius:16px;padding:14px 18px;position:relative;overflow:hidden}
+.home-hero::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--ac)}
+.home-hero h2{font-size:19px;color:var(--navy)}
+.home-hero .mu{color:var(--mu)}
+.home-hero img{border:1px solid var(--bd)}
+.home-hero button{background:#fff!important;color:var(--navy)!important;border:1px solid var(--bd)!important;font-weight:600}
+.home-hero button.pri{background:var(--navy)!important;color:#fff!important;border-color:var(--navy)!important}
+.fbar{background:#fff;border:1px solid var(--bd);border-radius:12px;box-shadow:var(--card-sh)}
+.hk{gap:12px}
+.hk div{border:1px solid var(--bd);border-top:none;border-radius:14px;box-shadow:var(--card-sh);padding:14px 12px 12px;position:relative;overflow:hidden;text-align:left}
+.hk div::before{content:'';position:absolute;left:0;top:0;right:0;height:3px;background:var(--kc,#005eb8);opacity:.9}
+.hk b{font-size:22px;font-weight:750;letter-spacing:-.3px}
+.hk span{font-size:10.5px;letter-spacing:.3px;font-weight:600}
+.grp-h{font-size:14px;font-weight:750;margin:20px 0 10px}
+.grp-h .ln{height:1px;background:var(--bd)}
+.mxg{gap:14px}
+.mxc{border:1px solid var(--bd);border-radius:16px;box-shadow:var(--card-sh)}
+.mxc:hover{box-shadow:0 10px 24px rgba(15,23,42,.08)}
+.mxc-top{background:#fff;color:var(--navy);border-bottom:1px solid #eef1f5;position:relative;padding:12px 14px 10px 18px}
+.mxc-top::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--mc)}
+.mxc-top .t{font-size:13.5px;font-weight:700}
+.mxc-top .sd{color:var(--mu);opacity:1}
+.mxc-top .sis-b{background:#fff}
+.mxc-b .big{font-size:24px;font-weight:750}
+.mxc-bar{height:6px}
+.mxc-a{gap:5px;border-top:1px solid #f1f4f8;padding-top:10px}
+.mxc-a button{border:none;background:#f3f6fa;font-size:11.5px;padding:4px 9px;color:#334155}
+.mxc-a button:hover{background:#e8eef6}
+.mxc-a button.go{background:var(--mc);color:#fff}
+/* matriz */
+.ti{font-size:16px;letter-spacing:-.1px}
+.kbox{border:1px solid var(--bd);border-radius:12px}
+.st-tbl th,.pn th{background:#f4f7fb;color:var(--navy);border-color:var(--bd);border-bottom:2px solid var(--ac)}
+.bk{border-radius:10px}
+.wrap{border:1px solid var(--bd);border-radius:12px}
+table.mtx th{background:#f6f8fb;color:var(--navy);border:1px solid var(--bd);border-bottom:2px solid var(--ac);font-weight:700;letter-spacing:.2px}
+.flt-btn{background:#fff;border:1px solid #cfd8e3;color:#475569}
+.flt-btn.has-f{background:#ffeb9c;border-color:#f5d565}
+table.mtx td{border-color:#edf1f6}
+tr.sec td{background:#f7f9fc}
+tr.sec.d0 td{background:color-mix(in srgb,var(--ac) 9%,#fff);color:var(--navy);border-top:2px solid color-mix(in srgb,var(--ac) 40%,#fff)}
+td.corr-c{background:#fbfcfe}
+.idx-panel{border:1px solid var(--bd);border-radius:12px;box-shadow:var(--card-sh)}
+.idx-hd{background:#f6f8fb;color:var(--navy);border-bottom:2px solid var(--ac)}
+.idx-hd button{background:#fff}
+.tb{gap:5px}
+.tb button{font-size:12.5px;padding:5px 10px}
+.pa-btn{background:#f8fafc}
+/* planes */
+.pl-k{border-radius:14px;box-shadow:var(--card-sh)}
+.pl-k.main{background:#fff}
 </style>
 </head>
 <body>
@@ -745,7 +823,7 @@ function paintNav(){
   nav._known=nav._known||new Set();nav.querySelectorAll('details').forEach(d=>nav._known.add(d.dataset.k));
   const first=!nav.dataset.ready;
   const nUpd=cl.mx.reduce((a,x)=>a+(x.upd||[]).length,0);
-  const item=m=>{const st=stats(m);return `<button class="nv ${tab===m.id?'on':''}" data-t="${m.id}" title="${esc(m.nombre)} · ${esc(sedeLbl(m))}"><span class="dotc" style="background:${mxColor(m)}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m.nombre)}</span><span class="nb" title="Cumplimiento de obligatorias">${st.obligTotal?pctTxt(st.pctObligTotal):'—'}</span></button>`};
+  const item=(m,lbl)=>{const st=stats(m);return `<button class="nv ${tab===m.id?'on':''}" data-t="${m.id}" title="${esc(m.nombre)} · ${esc(sedeLbl(m))}"><span class="dotc" style="background:${mxColor(m)}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(lbl||m.nombre)}</span><span class="nb" title="Cumplimiento de obligatorias">${st.obligTotal?pctTxt(st.pctObligTotal):'—'}</span></button>`};
   const groups=groupMx(cl.mx,navGroup);
   const isOpen=(k,cur)=>first||!nav._known.has(k)?true:(open.has(k)||cur);
   nav.innerHTML=`
@@ -757,6 +835,7 @@ function paintNav(){
       const cls=navGroup==='sede'?'g-sede':'g-'+g.k;
       return `<details class="${cls}" data-k="${esc(k1)}" ${isOpen(k1,hasCur)?'open':''}><summary>${navGroup==='sede'?'📍':SIS[g.k].icon} ${esc(g.label)}</summary>
         ${g.subs.map(sb=>{const k2=k1+':'+sb.k,cur=sb.items.some(m=>m.id===tab);
+          if(sb.items.length===1)return item(sb.items[0],navGroup==='sede'?SIS[sb.k].icon+' '+SIS[sb.k].short+' · '+(sb.k==='SGA'?'Medio Ambiente':'Seguridad y Salud'):'📍 '+sb.label);
           return `<details data-k="${esc(k2)}" ${isOpen(k2,cur)?'open':''}><summary>${navGroup==='sede'?SIS[sb.k].icon:'📍'} ${esc(sb.label)} <span style="opacity:.6;font-weight:400">(${sb.items.length})</span></summary>${sb.items.map(item).join('')}</details>`}).join('')}
       </details>`;
     }).join('')}
@@ -2744,13 +2823,15 @@ function csv(t){
 }
 
 function sheetGrid(ws){
-  const g=[],cc=Math.max(ws.columnCount,1);
+  const g=[],cc=Math.min(Math.max(ws.columnCount,1),40);
   ws.eachRow({includeEmpty:true},(row,rn)=>{
     const a=[];
     for(let c=1;c<=cc;c++)a.push(tx(row.getCell(c).value));
     g[rn-1]=a;
   });
   for(let i=0;i<g.length;i++)if(!g[i])g[i]=[];
+  // celdas combinadas a lo ancho: el texto queda solo en la primera (evita títulos repetidos en todas las columnas)
+  Object.values(ws._merges||{}).forEach(mg=>{const d=mg.model||mg;if(!d||!d.top)return;for(let r=d.top;r<=d.bottom;r++)for(let c=d.left+1;c<=Math.min(d.right,cc);c++)if(g[r-1])g[r-1][c-1]=''});
   return g;
 }
 
@@ -2856,7 +2937,7 @@ function parseSaintGobainUpdatesSheet(ws,excelRowMap,m){
     const rw=g[r].map(x=>String(x==null?'':x).trim()),c0=rw[0]||'';
     if(/^(principales actualizaciones|hallazgos|actualizaciones)/i.test(c0)){per=c0;mode=null;continue}
     if(nz(c0)!=='fecha'&&(nz(c0)==='indice'||new Set(rw.filter(x=>x&&x.length<=45).map(matchKey).filter(Boolean)).size>=4)){
-      mode='full';map=rw.map(h=>['indice','item'].includes(nz(h))?'idx':matchKey(h));continue;
+      mode='full';map=rw.map(h=>{const n=nz(h);if(['indice','item'].includes(n))return 'idx';if(n==='correlativo')return 'corrx';if(n==='periodo')return 'perx';if(n.startsWith('tipodeactualizacion')||n==='tipo')return 'tipox';if(n.startsWith('fechadepublicacion'))return 'fpub';return matchKey(h)});continue;
     }
     if(nz(c0)==='fecha'){
       mode='old';
@@ -2871,7 +2952,8 @@ function parseSaintGobainUpdatesSheet(ws,excelRowMap,m){
       const f=Array(m.cols.length).fill('');
       Object.entries(v).forEach(([k,val])=>{const j=CI(m,k);if(j>=0)f[j]=val});
       const fm=v.norma.match(/(?:Fecha|Emisi[oó]n|Publicaci[oó]n[^:\n]*):\s*(\d{1,2}\/\d{1,2}\/20\d\d)/i);
-      out.push({id:uid(),corr:'',sec:v.idx||'',periodo:per,fecha:fm?esDateISO(fm[1]):(esDateISO(per)||''),tipoCambio:'Nueva normativa',norma:v.norma,articulo:v.articulo||'',exigencia:v.exig?normExig(v.exig):'',estado:'',obs:v.interp||'',f,inf:[]});
+      const fpub=v.fpub?ndate(v.fpub):'';
+      out.push({id:uid(),corr:'',sec:v.idx||'',periodo:v.perx||per,fecha:ISO_RE.test(fpub)?fpub:(fm?esDateISO(fm[1]):(esDateISO(per)||'')),tipoCambio:v.tipox||'Nueva normativa',norma:v.norma,articulo:v.articulo||'',exigencia:v.exig?normExig(v.exig):'',estado:'',obs:v.interp||'',f,inf:[]});
     }else{
       const ref=String(rw[8]||'').toUpperCase();
       out.push({id:uid(),corr:'',_ref:excelRowMap[ref]||null,periodo:per,fecha:v.fecha||'',tipoCambio:'Actualización normativa',norma:v.norma,articulo:v.art||'',exigencia:v.tipo?normExig(v.tipo):'',estado:'',obs:v.obs||''});
@@ -2904,12 +2986,13 @@ function linkUpdates(m,list,rowMap){
     if(hit.length!==1)hit=reqs.filter(r=>nz(r.f[nj])===n);
     if(hit.length===1){u.corr=hit[0].corr;u.sec=hit[0].sec}else if(u.corr&&!/^\d/.test(u.corr))u.corr='';
   });
+  linkByToken(m,list);
 }
 
 // Fusión sin pérdida: actualiza por norma + artículo + interpretación, agrega lo nuevo en su posición y conserva lo del dashboard
 function mergeImport(m,res,o){
   const out={upd:0,add:0,same:0,secAdd:0,map:new Map()};
-  const pool=new Map(),used=new Set();
+  const pool=new Map(),used=new Set(),pre=new Set(m.rows);
   m.rows.forEach(r=>{if(r.t!=='r')return;const k=rowKey(m,r.f);if(!pool.has(k))pool.set(k,[]);pool.get(k).push(r)});
   const exJ=CI(m,'exig'),evJ=CI(m,'eval');
   let cur='',lastSec=null;const lastIn={};
@@ -2927,7 +3010,7 @@ function mergeImport(m,res,o){
     while(q&&q.length){const c=q.shift();if(!used.has(c)){t=c;break}}
     if(!t){ // misma norma + misma interpretación (p. ej. cambió el artículo): es el mismo requisito, o un duplicado del Excel
       const dk=dupKey(m,x);
-      if(dk){const alt=m.rows.filter(r=>r.t==='r'&&dupKey(m,r)===dk);const free=alt.find(r=>!used.has(r));if(free)t=free;else if(alt.length){out.dup=(out.dup||0)+1;return}}
+      if(dk){const alt=m.rows.filter(r=>r.t==='r'&&pre.has(r)&&dupKey(m,r)===dk);const free=alt.find(r=>!used.has(r));if(free)t=free;else if(alt.length){out.dup=(out.dup||0)+1;return}}
     }
     if(t){
       used.add(t);out.map.set(x,t);let ch=false;
@@ -2969,9 +3052,10 @@ async function onFile(f){
       await wb.xlsx.load(await f.arrayBuffer());
       // Prefer "Medio Ambiente" or main matrix sheet
       const sheets=wb.worksheets;
-      const mainWs=sheets.find(w=>/medio ambiente|matriz/i.test(w.name))||sheets.find(w=>!/indice|actualiz/i.test(w.name))||sheets[0];
+      const mainWs=pickMainSheet(sheets);
       const updWs=sheets.find(w=>/actualiz|cambio/i.test(w.name));
-      return gridFlow([sheetGrid(mainWs)],f.name,updWs);
+      const plWs=sheets.find(w=>w!==mainWs&&PLAN_SHEET.test(w.name));
+      return gridFlow([normGrid(sheetGrid(mainWs))],f.name,updWs,plWs);
     }
     if(n.endsWith('.xls'))return toast('Formato .xls antiguo: guárdalo como .xlsx');
     const t=(await f.text()).replace(/^\uFEFF/,'');
@@ -2989,24 +3073,25 @@ function pasteDlg(){
   },'Continuar');
 }
 
-function gridFlow(grids,name,updWs){
+function gridFlow(grids,name,updWs,plWs){
   const m=M();if(!m)return toast('Abre primero una matriz');
   let res=null;
   for(const g of grids){res=parseGrid(g,m,true);if(res&&res.rows.length)break}
   if(!res||!res.rows.length)return toast('No encontré encabezados reconocibles (TEMA, NORMA, SUMILLA…) ni filas');
   const nr=res.rows.filter(r=>r.t==='r').length;
   const importedUpds=updWs?parseSaintGobainUpdatesSheet(updWs,res.excelRowMap,m):[];
+  const nReq0=m.rows.filter(r=>r.t==='r').length;
 
   dlg(`<h3 style="margin:0">Importar a «${esc(m.nombre)}»</h3>
     <p style="margin:0">Archivo «${esc(name)}»: <b>${nr}</b> requisitos y <b>${res.rows.length-nr}</b> temas del índice${importedUpds.length?` + <b>${importedUpds.length}</b> registros de actualizaciones`:''}.</p>
     ${res.nw?`<label><input type="checkbox" name="nc" checked> Crear ${res.nw} columna(s) nueva(s)</label>`:''}
-    <label style="border:1px solid var(--ac);border-radius:8px;padding:8px;background:var(--hd)"><input type="radio" name="md" value="mrg" checked> <b>Fusionar / actualizar (recomendado)</b><br>
+    <label style="border:1px solid var(--ac);border-radius:8px;padding:8px;background:var(--hd)"><input type="radio" name="md" value="mrg" ${nReq0?'checked':''}> <b>Fusionar / actualizar (recomendado)</b><br>
       <span class="mu">Reconoce cada requisito por norma + artículo + interpretación. Actualiza los textos con los del Excel, agrega los requisitos y temas nuevos en su posición, y <b>conserva</b> evaluaciones, responsables, observaciones, fechas, planes de acción y vínculos del dashboard. Nada se borra.</span>
       <div style="margin:6px 0 0 20px;display:grid;gap:3px">
         <label><input type="checkbox" name="tx" checked> Actualizar textos (tema, sumilla, interpretación, exigencia…) con los del Excel</label>
         <label><input type="checkbox" name="ev"> Sobrescribir evaluaciones del dashboard con las del Excel (si no, solo completa las vacías)</label>
       </div></label>
-    <label><input type="radio" name="md" value="rep"> Reemplazar todo el contenido <span style="color:#b91c1c">(borra evaluaciones, planes de acción y vínculos actuales)</span></label>
+    <label><input type="radio" name="md" value="rep" ${nReq0?'':'checked'}> Reemplazar todo el contenido <span style="color:#b91c1c">(borra evaluaciones, planes de acción y vínculos actuales)</span></label>
     <label><input type="radio" name="md" value="add"> Agregar todo al final de la matriz actual</label>`,d=>{
     const nc=!d.querySelector('[name=nc]')||d.querySelector('[name=nc]').checked;
     const r2=nc?res:parseGrid(grids[0],m,false)||res;
@@ -3037,9 +3122,10 @@ function gridFlow(grids,name,updWs){
         msg+=` · ${nu.length} registros nuevos en el Control de Actualizaciones`;
       }
     }
+    if(plWs){ensureIds(W);const pr=importPlans(m,plWs);if(pr.n)msg+=` · ${pr.n} planes de acción importados (${pr.l} vinculados a normas)`}
     if(r2.metaFound?.actualizacion)setF(m,'Última actualización',r2.metaFound.actualizacion);
     else setF(m,'Última actualización',today());
-    if(r2.metaFound?.sede)setF(m,m.fields.some(f=>nz(f[0])===nz('Sede / Planta'))?'Sede / Planta':'Ámbito / sedes',r2.metaFound.sede);
+    if(r2.metaFound?.sede){const sd=String(r2.metaFound.sede).trim(),sd2=sd===sd.toUpperCase()?sd.toLowerCase().replace(/(^|\s)(\S)/g,(a,b,c)=>b+c.toUpperCase()).replace(/\b(El|La|De|Del)\b/g,(w,_,i)=>i?w:w):sd;setF(m,m.fields.some(f=>nz(f[0])===nz('Sede / Planta'))?'Sede / Planta':'Ámbito / sedes',sd2)}
     page=0;save();render();
     toast(msg);
   },'Importar');
@@ -3417,8 +3503,17 @@ const hhmm=()=>new Date().toLocaleTimeString('es-PE',{hour:'2-digit',minute:'2-d
 // ---- compresión (el documento de Firestore admite máx. 1 MiB)
 const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 const unb64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
-async function enc(o){const j=JSON.stringify(o);if(window.CompressionStream){const st=new Blob([j]).stream().pipeThrough(new CompressionStream('gzip'));return{z:'gz',d:b64(await new Response(st).arrayBuffer())}}return{z:'raw',d:j}}
-async function dec(p){if(p.z==='gz'){const st=new Blob([unb64(p.d)]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(st).text())}return JSON.parse(p.d)}
+async function enc(o){
+  const u=await gzBytes(JSON.stringify(packW(o)));
+  if(window.firebase&&firebase.firestore&&firebase.firestore.Blob)return{z:'gzb',b:firebase.firestore.Blob.fromUint8Array(u),len:u.length,u};
+  const d=b64(u);return{z:'gzs',d,len:d.length,u};
+}
+async function dec(p){
+  if(p.z==='gzb')return unpackW(JSON.parse(await gunzipText(p.b.toUint8Array())));
+  if(p.z==='gzs')return unpackW(JSON.parse(await gunzipText(unb64(p.d))));
+  if(p.z==='gz'){const st=new Blob([unb64(p.d)]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(st).text())}
+  return JSON.parse(p.d);
+}
 
 const snapW=()=>JSON.parse(JSON.stringify(W,rep));
 function ensureIds(w){
@@ -3484,7 +3579,8 @@ function relink(){
 // =====================================================================
 let pMx='',pSis='',pSede='',pEst='',pQ='',pResp='',pRow='',pSrc='';
 const ACC_EST=['Abierto','En proceso','Cerrado'];
-const accOf=m=>(m.acc=Array.isArray(m.acc)?m.acc:[]);
+const accOf=m=>Array.isArray(m.acc)?m.acc:[];
+const accW=m=>(m.acc=Array.isArray(m.acc)?m.acc:[]);
 const rowById=(m,id)=>m.rows.find(r=>r.t==='r'&&r.id===id);
 function accEstado(a){ // estado visible: Cerrado / Vencido / En proceso / Abierto
   if(a.estado==='Cerrado')return 'Cerrado';
@@ -3643,6 +3739,7 @@ document.addEventListener('click',e=>{
 
 // ---- Modal: crear / editar plan de acción y vincular normas por índice
 function accDlg(m0,idx){
+  ensureIds(W);
   let m=m0||cl.mx[0];
   const a0=m0&&idx>=0?accOf(m0)[idx]:null;
   const A=a0?clone(a0):{id:uid()+uid(),n:'',accion:'',evid:'',resp:'',fprog:'',fejec:'',estado:'Abierto',pct:0,obs:'',links:[],general:false,origen:'Dashboard'};
@@ -3715,7 +3812,7 @@ function accDlg(m0,idx){
       else if(A.pct>=100){A.estado='Cerrado';if(!A.fejec)A.fejec=today()}
       A.links=m.rows.filter(r=>r.t==='r'&&sel.has(r.id)).map(r=>r.id);
       if(!A.accion.trim()){toast('El plan necesita una descripción');return}
-      if(a0)Object.assign(a0,A);else accOf(m).push(A);
+      if(a0)Object.assign(a0,A);else accW(m).push(A);
       save();render(true);toast('Plan de acción guardado'+(A.links.length?` · ${A.links.length} norma(s) vinculada(s)`:''));
     };
   };
@@ -3754,6 +3851,123 @@ async function decFull(d,getter){
   return dec({z:d.z,d:s});
 }
 
+// =====================================================================
+// ---- IMPORTADOR EXCEL ROBUSTO (formatos Saint-Gobain de todas las sedes)
+// =====================================================================
+const PLAN_SHEET=/^\s*(plan(es)?\s+de\s+acci[oó]n(es)?|acciones|acuerdos|seguimiento\s+de\s+planes)\b/i;
+const hdrScore=r=>new Set((r||[]).filter(x=>x&&String(x).length<=60).map(matchKey).filter(Boolean)).size;
+// Hoja principal = la que tiene la fila de encabezados (TEMA, NORMA, ARTÍCULO…) y más filas; se evitan índice, actualizaciones y planes
+function pickMainSheet(sheets){
+  let best=null,bs=-1;
+  sheets.forEach(w=>{
+    if(/actualiz|cambio|instruc/i.test(w.name)||PLAN_SHEET.test(w.name))return;
+    let ok=false;
+    for(let r=1;r<=Math.min(w.rowCount,80)&&!ok;r++){const row=w.getRow(r),a=[];for(let c=1;c<=20;c++)a.push(tx(row.getCell(c).value));if(hdrScore(a)>=4)ok=true}
+    if(!ok)return;
+    const sc=w.rowCount+(w.state==='visible'?100000:0);
+    if(sc>bs){bs=sc;best=w}
+  });
+  return best||sheets.find(w=>/medio ambiente|matriz|seguridad/i.test(w.name))||sheets[0];
+}
+// Normaliza la hoja antes de leerla: filas de tema combinadas, columnas con otro nombre y columnas extra
+function normGrid(g){
+  const h=g.findIndex((r,i)=>i<80&&hdrScore(r)>=3);if(h<0)return g;
+  const H=g[h].map(x=>String(x==null?'':x).trim()),N=H.map(nz);
+  let last=0;N.forEach((n,j)=>{if(n)last=j});
+  for(let r=0;r<g.length;r++)if(g[r])g[r]=g[r].slice(0,last+1);
+  const tcol=N.indexOf('tema'),ocol=N.findIndex(n=>n.startsWith('observacion'));
+  const isE=v=>v==null||String(v).trim()==='';
+  // filas de tema: con número de índice, o con el mismo texto en todas las celdas (celdas combinadas)
+  for(let r=h+1;r<g.length;r++){const row=g[r];if(!row)continue;
+    const vals=row.slice(1).map(x=>String(x==null?'':x).trim()).filter(Boolean);
+    const isIdx=/^\d+(\.\d+)*\.?$/.test(String(row[0]==null?'':row[0]).trim());
+    if((vals.length>=3&&new Set(vals).size===1)||(isIdx&&vals.length&&tcol>=0)){const t=vals[0];for(let j=1;j<row.length;j++)row[j]='';row[tcol]=t}}
+  const colVals=j=>g.slice(h+1).map(r=>r&&r[j]).filter(v=>!isE(v)).map(v=>String(v).trim());
+  const isDate=v=>/^\d{4}-\d\d-\d\d/.test(v)||/^\d{1,2}[\/.\-]\d{1,2}[\/.\-]\d{2,4}$/.test(v);
+  const toObs=(j,pref,skip)=>{if(ocol<0||j===ocol)return;for(let r=h+1;r<g.length;r++){const row=g[r];if(!row||isE(row[j]))continue;const v=String(row[j]).trim();if(skip&&skip.test(v)){row[j]='';continue}row[ocol]=[String(row[ocol]||'').trim(),(pref||'')+v].filter(Boolean).join('\n');row[j]=''}g[h][j]=''};
+  const hasEval=N.some(n=>n.startsWith('evaluacion')||n==='estado');
+  N.forEach((n,j)=>{
+    if(!n)return;
+    if(n.startsWith('disposicion')||n.startsWith('aplicabilidad'))g[h][j]='EXIGENCIA';
+    else if(n.startsWith('verificaciondelcumplimiento')||n.startsWith('fechadecumplimiento')||n.startsWith('fechadeverificacion')){
+      const v=colVals(j);const nd=v.filter(isDate).length,ne=v.filter(x=>/^(si|no|na|n\/a|cumple|no cumple|en proceso|informativo)$/i.test(x)).length;
+      if(nd>=v.length*0.5||!v.length){g[h][j]='FECHA DE VERIFICACIÓN';if(ocol>=0)for(let r=h+1;r<g.length;r++){const row=g[r];if(!row||isE(row[j]))continue;const x=String(row[j]).trim();if(!isDate(x)){row[ocol]=[String(row[ocol]||'').trim(),x].filter(Boolean).join('\n');row[j]=''}}}
+      else if(ne>=v.length*0.5&&!hasEval){const MP={SI:'CUMPLE',NO:'NO CUMPLE',NA:'','N/A':'',INFORMATIVO:''};g.slice(h+1).forEach(r=>{if(r&&!isE(r[j])){const k=String(r[j]).trim().toUpperCase();if(k in MP)r[j]=MP[k]}});g[h][j]='EVALUACIÓN'}
+      else toObs(j,'',/^si$/i);
+    }
+    else if(n==='evidencia'||n.startsWith('evidenciasustento')||n.startsWith('evidenciapresentada'))toObs(j,'');
+    else if(n.startsWith('linkdeevidencia')||n.startsWith('enlace'))toObs(j,'Evidencias: ');
+    else if(n.startsWith('plandeaccion'))toObs(j,'Plan de acción: ',/^(ninguna|ninguno|ok|-)$/i);
+  });
+  return g;
+}
+// Hoja de planes de acción (formato OLATI o los de cada planta)
+function importPlans(m,ws){
+  const g=sheetGrid(ws);
+  const h=g.findIndex((r,i)=>i<30&&r.some(x=>nz(x)==='responsable')&&r.some(x=>/^(estado|status)/.test(nz(x))));
+  if(h<0)return {n:0,l:0};
+  const N=g[h].map(nz),col=(...ks)=>N.findIndex(n=>n&&ks.some(k=>n===k||(k.length>3&&n.startsWith(k))));
+  const jN=col('n','no','nro','item','numero'),jA=col('plandeaccion','planaccion','accion','acuerdo','actividad','descripcion'),jE=col('evidencia'),jR=col('responsable'),
+    jFP=col('fechaprogramada','fechadeprogramacion','fechacompromiso','fechadecompromiso','fechafin'),jFE=col('fechadeejecucion','fechasdeejecucion','fechaejecucion','fechadecierre'),
+    jS=col('estado','status'),jP=col('avance','porcentaje'),jL=col('normasvinculadas','normavinculada','correlativo','indice'),jI=col('interpretacion'),jG=col('general'),jO=col('observacion','comentario');
+  const fp=jFP>=0?jFP:jFE,fe=jFP>=0?jFE:-1;
+  const accTxt=jA>=0?jA:jE,evTxt=jA>=0?jE:-1;
+  const reqs=m.rows.filter(r=>r.t==='r'),ij=CI(m,'interp');
+  const L=accW(m);let n=0,l=0;
+  for(let r=h+1;r<g.length;r++){const row=g[r]||[],acc=String(row[accTxt]||'').trim();if(!acc||/^avance$/i.test(String(row[0]||'').trim()))continue;
+    const sv=nz(row[jS]);const estado=/^(cerrado|ejecutado|completado|cumplido|terminado|finalizado)/.test(sv)?'Cerrado':/proceso/.test(sv)?'En proceso':'Abierto';
+    let pct=jP>=0?Number(String(row[jP]||'').replace('%','').replace(',','.'))||0:0;if(pct>0&&pct<=1&&String(row[jP]).indexOf('%')<0)pct=Math.round(pct*100);
+    const links=new Set();
+    if(jL>=0)String(row[jL]||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).forEach(c=>{const t=reqs.find(q=>nz(q.corr)===nz(c));if(t)links.add(t.id)});
+    if(jI>=0&&String(row[jI]||'').trim()){const k=nz(row[jI]).slice(0,60);reqs.filter(q=>nz(q.f[ij]).startsWith(k)).forEach(q=>links.add(q.id))}
+    if(!links.size&&nz(acc).length>=40){const k=nz(acc).slice(0,50);reqs.filter(q=>nz(q.f[ij]).includes(k)).forEach(q=>links.add(q.id))}
+    const prev=L.find(x=>nz(x.accion)===nz(acc));
+    if(prev){links.forEach(id=>{if(!prev.links.includes(id))prev.links.push(id)});if(prev.links.length>1)prev.general=true;continue}
+    const d1=fp>=0?ndate(row[fp]):'',d2=fe>=0?ndate(row[fe]):'';
+    L.push({id:uid()+uid(),n:jN>=0?String(row[jN]||'').trim():String(L.length+1),accion:acc,evid:evTxt>=0?String(row[evTxt]||'').trim():'',resp:String(row[jR]||'').trim(),
+      fprog:ISO_RE.test(d1)?d1:'',fejec:ISO_RE.test(d2)?d2:(estado==='Cerrado'&&ISO_RE.test(d1)?d1:''),estado,pct:estado==='Cerrado'?100:Math.max(0,Math.min(100,pct)),
+      obs:jO>=0?String(row[jO]||'').trim():'',links:[...links],general:/^(si|sí|x|1)$/i.test(String(row[jG]||'').trim())||links.size>1,origen:'Excel · '+ws.name});
+    n++;if(links.size)l++;
+  }
+  return {n,l};
+}
+// Vincula actualizaciones sin correlativo buscando el número de la norma (ej. 000029-2026) en la matriz
+function linkByToken(m,list){
+  const reqs=m.rows.filter(r=>r.t==='r'),nj=CI(m,'norma'),aj=CI(m,'articulo');
+  const toks=t=>(String(t||'').match(/\d{2,}\s*[-–]\s*20\d\d/g)||[]).map(x=>x.replace(/\s|–/g,'-').replace(/-+/g,'-').replace(/^0+/,''));
+  const norm=s=>String(s||'').replace(/\s|–/g,'-').replace(/-+/g,'-');
+  list.forEach(u=>{
+    if(u.corr&&reqs.some(r=>nz(r.corr)===nz(u.corr)))return;
+    const tk=toks(u.norma);if(!tk.length)return;
+    const cand=reqs.filter(r=>{const n=norm(r.f[nj]);return tk.some(t=>new RegExp('(^|\\D)0*'+t+'(\\D|$)').test(n))});
+    const r=cand.find(r=>nz(r.f[aj])===nz(u.articulo))||cand[0];
+    if(r){u.corr=r.corr;u.sec=r.sec}
+  });
+}
+
+// =====================================================================
+// ---- ALMACENAMIENTO COMPACTO: textos repetidos se guardan una sola vez + gzip + bytes
+// (todo cabe en el mismo documento de Firestore; no requiere cambiar las reglas)
+// =====================================================================
+const SINGLE_MAX=1000000;
+function packW(o){
+  const cnt=new Map();
+  const walk=x=>{if(typeof x==='string'){if(x.length>=24)cnt.set(x,(cnt.get(x)||0)+1)}else if(Array.isArray(x))x.forEach(walk);else if(x&&typeof x==='object')Object.values(x).forEach(walk)};
+  walk(o);
+  const t=[],ix=new Map();cnt.forEach((c,s)=>{if(c>1){ix.set(s,t.length);t.push(s)}});
+  const rp=x=>{if(typeof x==='string'){if(ix.has(x))return '\u0001'+ix.get(x).toString(36);return x.charCodeAt(0)<3?'\u0002'+x:x}
+    if(Array.isArray(x))return x.map(rp);if(x&&typeof x==='object'){const r={};for(const k in x)r[k]=rp(x[k]);return r}return x};
+  return {t,d:rp(o)};
+}
+function unpackW(p){
+  const t=p.t||[];
+  const rs=x=>{if(typeof x==='string'){const c=x.charCodeAt(0);if(c===1)return t[parseInt(x.slice(1),36)];if(c===2)return x.slice(1);return x}
+    if(Array.isArray(x))return x.map(rs);if(x&&typeof x==='object'){const r={};for(const k in x)r[k]=rs(x[k]);return r}return x};
+  return rs(p.d);
+}
+async function gzBytes(str){const st=new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'));return new Uint8Array(await new Response(st).arrayBuffer())}
+async function gunzipText(u8){const st=new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(st).text()}
+
 let tmr;
 function save(){
   cloud.dirty=true;clearTimeout(tmr);setStatus('wait','Guardando…');
@@ -3775,11 +3989,16 @@ async function flush(){
       if(s.exists){F=await decFull(s.data(),ref=>tx.get(ref));r0=s.data().rev||0}
       merged=F?(cloud.base?mergeW(cloud.base,L,F):F):L;
       const p=await enc(merged);
-      if(p.d.length>MAX_DOC_CHARS){const er=new Error('size');er.code='size';throw er}
       newRev=r0+1;
-      const parts=[];for(let i=0;i<p.d.length;i+=CHUNK)parts.push(p.d.slice(i,i+CHUNK));if(!parts.length)parts.push('');
-      for(let i=1;i<parts.length;i++)tx.set(partRef(i),{d:parts[i],rev:newRev});
-      tx.set(dbRef,{z:p.z,d:parts[0],n:parts.length,rev:newRev,schema:'olati-matriz-legal-v2',updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+      const meta={n:1,rev:newRev,schema:'olati-matriz-legal-v3',updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+      if(p.len<=SINGLE_MAX){                                 // todo en el documento de siempre
+        tx.set(dbRef,p.z==='gzb'?{z:'gzb',b:p.b,...meta}:{z:p.z,d:p.d,...meta});
+      }else{                                                 // respaldo: varias partes (requiere reglas para olati/*__p*)
+        const d=b64(p.u);if(d.length>MAX_DOC_CHARS){const er=new Error('size');er.code='size';throw er}
+        const parts=[];for(let i=0;i<d.length;i+=CHUNK)parts.push(d.slice(i,i+CHUNK));
+        for(let i=1;i<parts.length;i++)tx.set(partRef(i),{d:parts[i],rev:newRev});
+        tx.set(dbRef,{z:'gzs',d:parts[0],...meta,n:parts.length});
+      }
     });
     cloud.rev=newRev;
     if(!cloud.dirty&&J(merged)!==J(L)){cloud.base=clone(merged);W=merged;relink();renderSafe();toast('Se incorporaron cambios de otros usuarios')}
@@ -3788,7 +4007,7 @@ async function flush(){
   }catch(e){
     console.error('Error al guardar',e);
     if(e&&e.code==='size')setStatus('err','⚠ Los datos superan el límite de almacenamiento (8 MB comprimidos)');
-    else if(e&&e.code==='permission-denied')setStatus('err','⚠ Sin permiso en Firestore: revisa las reglas de seguridad');
+    else if(e&&e.code==='permission-denied')setStatus('err','⚠ Sin permiso en Firestore: revisa las reglas de seguridad (los datos superan 1 MB comprimidos)');
     else{setStatus('err','⚠ Sin conexión: reintentando… (guardado local)');clearTimeout(tmr);tmr=setTimeout(flush,10000)}
   }finally{
     cloud.saving=false;
