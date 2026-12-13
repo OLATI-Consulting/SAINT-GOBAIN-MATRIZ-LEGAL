@@ -342,6 +342,33 @@ button.danger:hover{background:#fef2f2;border-color:#b91c1c}
 @media(max-width:1100px){.gwrap.cols{grid-template-columns:1fr}}
 
 .mxc-h .big.empty{font-size:14px;color:#94a3b8;font-weight:700;padding-top:6px}
+
+.pl-kpis{display:grid;grid-template-columns:1.6fr 1fr 1.2fr;gap:10px;margin-top:10px}
+.pl-k{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;background:#fff}
+.pl-k.main{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#f0f7ff,#fff)}
+.pl-kt{font-size:11px;font-weight:800;color:var(--mu);text-transform:uppercase;letter-spacing:.3px}
+.pl-kv{font-size:13px;margin:3px 0}
+.pl-big{font-size:24px;font-weight:800;color:var(--navy);margin:2px 0}
+.pl-lg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;font-weight:600}
+.pl-ring{--v:0;--c:#16a34a;width:84px;height:84px;flex:0 0 84px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--v)*1%),#e5eaf2 0);position:relative}
+.pl-ring:before{content:'';position:absolute;inset:10px;background:#fff;border-radius:50%}
+.pl-ring span{position:relative;font-weight:800;font-size:18px;color:var(--navy)}
+.pl-bar{display:inline-block;width:90px;height:7px;background:#e5eaf2;border-radius:5px;overflow:hidden;vertical-align:middle}.pl-bar i{display:block;height:100%}
+table.pl-sum{width:100%}table.pl-sum td{white-space:normal}table.pl-sum tbody tr{cursor:pointer}table.pl-sum tbody tr:hover td{background:#f1f6ff}
+table.pl-t{table-layout:fixed;width:max-content}table.pl-t td{white-space:pre-wrap}
+.pl-chip{display:inline-block;border:1px solid var(--ac);color:var(--ac);background:#f0f7ff;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:700;margin:1px 2px;cursor:pointer}
+.pl-chip.off{border-color:#cbd5e1;color:#94a3b8;background:#f8fafc;cursor:default}
+.pl-gen{display:inline-block;background:#fef3c7;color:#92400e;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:700;margin:1px 2px}
+.pl-est{font-weight:700;color:var(--ec);border-color:var(--ec)}
+.pl-st{display:inline-block;font-weight:700;color:var(--ec);border:1px solid var(--ec);border-radius:6px;padding:1px 6px;font-size:12px}
+.pl-form>div>label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:700;color:var(--navy)}
+.pl-form>div>label input,.pl-form>div>label select,.pl-form>div>label textarea{width:100%;box-sizing:border-box;font-weight:400}
+.pl-form textarea{min-height:44px}
+.pl-reqs{max-height:34vh;overflow:auto;background:#fff;border:1px solid var(--bd);border-radius:6px}
+.pl-sec{background:#eaf1f8;font-size:12px;padding:3px 6px;position:sticky;top:0}
+.pl-req{display:block;font-size:12px;padding:3px 8px;border-bottom:1px solid #f1f5f9;cursor:pointer;font-weight:400}
+.pl-req.on{background:#ecfdf5}.pl-req:hover{background:#f1f6ff}
+@media(max-width:900px){.pl-kpis{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -698,7 +725,7 @@ function donutSVG(s,ac){
 }
 
 function colorTarget(){
-  if(tab==='home'||tab==='all'||(tab==='reporte'&&String(rMxId).startsWith('*')))return null;
+  if(tab==='home'||tab==='all'||(tab==='planes'&&!pMx)||(tab==='reporte'&&String(rMxId).startsWith('*')))return null;
   return actMx();
 }
 function paintTop(){
@@ -738,6 +765,7 @@ function paintNav(){
     <button class="nv nv-add" data-a="addm">＋ Nueva matriz</button>
     <div class="nv-sec">Seguimiento</div>
     <button class="nv ${tab==='cambios'?'on':''}" data-t="cambios">🔄 <span>Control de Actualizaciones</span><span class="nb">${nUpd}</span></button>
+    <button class="nv ${tab==='planes'?'on':''}" data-ap="plmx" data-k="">📋 <span>Planes de Acción</span><span class="nb" title="% de cumplimiento a la fecha">${(()=>{const k=accKpi(accItems(cl.mx));return k.pctFecha==null?(k.total||'—'):k.pctFecha+'%'})()}</span></button>
     <button class="nv ${tab==='reporte'?'on':''}" data-t="reporte">📊 <span>Reporte Mensual</span></button>
     <button class="nv ${tab==='all'?'on':''}" data-t="all">⬇ <span>Resumen / Exportar</span></button>`;
   nav.dataset.ready='1';
@@ -756,7 +784,7 @@ function mxCard(m,pm){
     <div class="lg"><span><span class="dot" style="background:#22c55e"></span>${st.obligCumple} Cumple</span><span><span class="dot" style="background:#f59e0b"></span>${st.obligProc} En proceso</span><span><span class="dot" style="background:#ef4444"></span>${st.obligNoCumple} No cumple</span><span><span class="dot" style="background:#cbd5e1"></span>${st.obligSin} Sin evaluar</span></div>
     <div class="mxc-bar"><i style="width:${st.obligCumple/t*100}%;background:#22c55e"></i><i style="width:${st.obligProc/t*100}%;background:#f59e0b"></i><i style="width:${st.obligNoCumple/t*100}%;background:#ef4444"></i></div>
     <div class="mxc-f"><span><b>${st.all}</b> req.</span><span>Global <b>${pctTxt(st.pctAllWithNA)}</b></span><span>🔄 <b>${nU}</b> del mes</span></div>
-    <div class="mxc-a"><button class="go" data-t="${m.id}">Abrir matriz →</button><button data-a="repmx" data-k="${m.id}">📊 Reporte</button><button data-a="updmx" data-k="${m.id}">🔄 Actualizaciones</button><button data-a="mxprop" data-k="${m.id}" title="Nombre, sistema, sede y color">✎</button></div>
+    <div class="mxc-a"><button class="go" data-t="${m.id}">Abrir matriz →</button><button data-a="repmx" data-k="${m.id}">📊 Reporte</button><button data-a="updmx" data-k="${m.id}">🔄 Actualizaciones</button><button data-ap="plmx" data-k="${m.id}" title="Seguimiento de planes de acción">📋 Planes${(()=>{const k=accKpi(accItems([m]));return k.total?' '+(k.pctFecha==null?k.total:k.pctFecha+'%'):''})()}</button><button data-a="mxprop" data-k="${m.id}" title="Nombre, sistema, sede y color">✎</button></div>
   </div>`;
 }
 function renderHome(){
@@ -844,12 +872,13 @@ function getRowCellVal(m,r,colIdx){
 
 function render(keep){
   const w0=$('.wrap'),s0=w0?[w0.scrollTop,w0.scrollLeft]:null;
-  if(!cl.mx.find(m=>m.id===tab)&&!['all','cambios','reporte','home'].includes(tab))tab='home';
+  if(!cl.mx.find(m=>m.id===tab)&&!['all','cambios','reporte','home','planes'].includes(tab))tab='home';
   paintTop();
   if(tab==='home')return renderHome();
   if(tab==='all')return resumen();
   if(tab==='cambios')return renderCambios();
   if(tab==='reporte')return renderReporte();
+  if(tab==='planes')return renderPlanes();
 
   const m=M(),st=stats(m),ec=ECI(m),exc=EXI(m);
   const ix=[],secs=[];
@@ -1030,6 +1059,7 @@ function render(keep){
     <button data-a="adds">＋ Tema del Índice</button>
     <button data-a="cols">Columnas…</button>
     <button data-t="cambios">🔄 Control de Actualizaciones (${m.upd.length})</button>
+    <button data-ap="plmx" data-k="${m.id}">📋 Planes de Acción (${accItems([m]).length})</button>
     <button data-a="gd">Guía (${m.guide.length})</button>
     <span class="sp"></span>
     <button data-a="imp">Importar Excel Saint-Gobain…</button>
@@ -1150,6 +1180,7 @@ function row(m,i){
         📋 Plan de Acción (${pct}% · ${nAcc})
       </button>
       <div class="pa-mini"><i style="width:${pct}%"></i></div>`:`<span class="mu" style="font-size:11px;display:block;margin-top:3px">Sin seguimiento KPI</span>`}
+      ${accRowBadge(m,x)}
     </td>
   </tr>`;
 }
@@ -1321,7 +1352,7 @@ let cMxId='',rMxId='';
 const cMx=()=>cl.mx.find(x=>x.id===cMxId)||cl.mx[0];
 const rMx=()=>cl.mx.find(x=>x.id===rMxId)||repList()[0]||cl.mx[0];
 const repList=()=>rMxId==='*'?cl.mx.slice():rMxId==='*SGA'||rMxId==='*SGSST'?cl.mx.filter(x=>sisOf(x)===rMxId.slice(1)):[cl.mx.find(x=>x.id===rMxId)||cl.mx[0]];
-const actMx=()=>tab==='cambios'?cMx():tab==='reporte'?rMx():(cl.mx.find(x=>x.id===tab)||cl.mx[0]);
+const actMx=()=>tab==='cambios'?cMx():tab==='reporte'?rMx():tab==='planes'?(cl.mx.find(x=>x.id===pMx)||cl.mx[0]):(cl.mx.find(x=>x.id===tab)||cl.mx[0]);
 const mxOpts=sel=>['SGA','SGSST'].map(sk=>{const L=cl.mx.filter(x=>sisOf(x)===sk);return L.length?`<optgroup label="${SIS[sk].icon} ${SIS[sk].label}">${L.map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.nombre)}${nz(x.nombre).includes(nz(sedeLbl(x)))?'':' · '+esc(sedeLbl(x))}</option>`).join('')}</optgroup>`:''}).join('');
 
 function periodoLabel(y,mo,d){return d?`Hasta el ${+d} de ${MESN[mo]} del ${y}`:`Hasta ${MESN[mo]} del ${y}`}
@@ -3372,7 +3403,7 @@ async function pdfBlob(m,o){
 // ============ BASE DE DATOS EXCLUSIVA DE SAINT-GOBAIN (Firebase Firestore) ============
 // Proyecto Firebase independiente de AIRTEC; colección y documento exclusivos de Saint-Gobain.
 const FB_CFG={apiKey:"AIzaSyBOtKwMDAzZjB0FpFofoyRJlkplhxbwS1Y",authDomain:"saint-gobain-matriz-legal.firebaseapp.com",projectId:"saint-gobain-matriz-legal",storageBucket:"saint-gobain-matriz-legal.firebasestorage.app",messagingSenderId:"386217758258",appId:"1:386217758258:web:7531dcff624003c3ab362b",measurementId:"G-2S3THDB1H5"};
-const CLOUD_COL='olati',CLOUD_DOC='matrizLegal_SaintGobain',MAX_DOC_CHARS=900000;
+const CLOUD_COL='olati',CLOUD_DOC='matrizLegal_SaintGobain',MAX_DOC_CHARS=8000000;
 let fdb=null,dbRef=null;
 try{if(window.firebase){firebase.initializeApp(FB_CFG);fdb=firebase.firestore();dbRef=fdb.collection(CLOUD_COL).doc(CLOUD_DOC)}}catch(e){console.error('Firebase no disponible',e)}
 const cloud={base:null,rev:0,saving:false,again:false,dirty:false,pending:null,queued:null,ok:false};
@@ -3431,7 +3462,7 @@ function mergeList(bL,lL,fL,deep){
   });
   return out;
 }
-const mergeMatrix=(b,l,f)=>{const o=mergeShallow(b,l,f,['rows','upd']);o.rows=mergeList(b.rows,l.rows,f.rows,mergeRow);o.upd=mergeList(b.upd,l.upd,f.upd,mergeRow);return o};
+const mergeMatrix=(b,l,f)=>{const o=mergeShallow(b,l,f,['rows','upd','acc']);o.rows=mergeList(b.rows,l.rows,f.rows,mergeRow);o.upd=mergeList(b.upd,l.upd,f.upd,mergeRow);if(b.acc||l.acc||f.acc)o.acc=mergeList(b.acc,l.acc,f.acc,(x,y,z)=>mergeShallow(x,y,z));return o};
 const mergeClient=(b,l,f)=>{const o=mergeShallow(b,l,f,['mx']);o.mx=mergeList(b.mx,l.mx,f.mx,mergeMatrix);return o};
 const mergeW=(B,L,F)=>{const o=mergeShallow(B,L,F,['cl']);o.cl=mergeList(B.cl,L.cl,F.cl,mergeClient);return o};
 
@@ -3442,7 +3473,285 @@ function relink(){
   W.brand=W.brand||{name:'OLATI Consulting',foot:'OLATI Consulting · Servicio de Gestión Legal para Saint-Gobain',logo:''};
   if(addedCC)setTimeout(save,0);
   cl=W.cl.find(c=>c.id===cid)||W.cl.find(c=>c.id===W.cur)||W.cl[0];
-  if(!cl.mx.find(m=>m.id===tab)&&!['all','cambios','reporte','home'].includes(tab))tab='home';
+  if(!cl.mx.find(m=>m.id===tab)&&!['all','cambios','reporte','home','planes'].includes(tab))tab='home';
+}
+
+
+// =====================================================================
+// ---- SEGUIMIENTO DE PLANES DE ACCIÓN (por matriz o de todas)
+// m.acc = [{id,n,accion,evid,resp,fprog,fejec,estado,pct,obs,links:[rowId],general,origen}]
+// Se integran también los planes cargados por requisito (r.plan) para el indicador.
+// =====================================================================
+let pMx='',pSis='',pSede='',pEst='',pQ='',pResp='',pRow='',pSrc='';
+const ACC_EST=['Abierto','En proceso','Cerrado'];
+const accOf=m=>(m.acc=Array.isArray(m.acc)?m.acc:[]);
+const rowById=(m,id)=>m.rows.find(r=>r.t==='r'&&r.id===id);
+function accEstado(a){ // estado visible: Cerrado / Vencido / En proceso / Abierto
+  if(a.estado==='Cerrado')return 'Cerrado';
+  if(a.fprog&&a.fprog<today())return 'Vencido';
+  return a.estado==='En proceso'||(Number(a.pct)||0)>0?'En proceso':'Abierto';
+}
+const accPct=a=>a.estado==='Cerrado'?100:Math.max(0,Math.min(100,Number(a.pct)||0));
+const EST_COL={'Cerrado':'#16a34a','En proceso':'#d97706','Abierto':'#2563eb','Vencido':'#dc2626'};
+// Lista unificada: planes del módulo (g) + planes por requisito (r)
+function accItems(list){
+  const out=[];
+  list.forEach(m=>{
+    accOf(m).forEach((a,i)=>out.push({m,src:'g',i,a,links:(a.links||[]),general:!!a.general}));
+    m.rows.forEach(r=>{if(r.t!=='r'||!r.plan||!r.plan.length)return;
+      r.plan.forEach((p,k)=>{const pct=Math.max(0,Math.min(100,Number(p.pct)||0));
+        out.push({m,src:'r',i:k,row:r,links:[r.id],general:false,
+          a:{id:r.id+'#'+k,n:'',accion:p.accion,evid:p.evid,resp:p.resp,fprog:p.fin||'',fejec:pct>=100?(p.fin||''):'',estado:pct>=100?'Cerrado':pct>0?'En proceso':'Abierto',pct,obs:'',origen:'Plan del requisito '+r.corr}})})});
+  });
+  return out;
+}
+function accKpi(items){
+  const t=today(),k={total:items.length,cerr:0,proc:0,abie:0,venc:0,sinF:0,prog:0,cumpl:0,avg:0};
+  items.forEach(x=>{const e=accEstado(x.a);
+    if(e==='Cerrado')k.cerr++;else if(e==='Vencido')k.venc++;else if(e==='En proceso')k.proc++;else k.abie++;
+    const due=x.a.fprog&&x.a.fprog<=t;
+    if(due||e==='Cerrado'){k.prog++;if(e==='Cerrado')k.cumpl++}
+    if(!x.a.fprog&&e!=='Cerrado')k.sinF++;
+    k.avg+=accPct(x.a);
+  });
+  k.pctFecha=k.prog?Math.round(k.cumpl/k.prog*100):null;
+  k.avg=k.total?Math.round(k.avg/k.total):null;
+  k.pctTot=k.total?Math.round(k.cerr/k.total*100):null;
+  return k;
+}
+function accScope(){return cl.mx.filter(m=>(!pMx||m.id===pMx)&&(!pSis||sisOf(m)===pSis)&&(!pSede||sedeKey(m)===pSede))}
+function accRowBadge(m,r){
+  const n=accOf(m).filter(a=>(a.links||[]).includes(r.id)).length;
+  return n?`<button class="pa-btn" data-ap="plrow" data-k="${m.id}" data-row="${r.id}" style="background:#fff7ed;border-color:#ea580c;color:#c2410c" title="Planes de acción generales vinculados a esta norma">🔗 ${n} plan(es) vinculado(s)</button>`:'';
+}
+function linkChips(m,x){
+  if(x.general&&!x.links.length)return `<span class="pl-gen">🌐 General</span>`;
+  const ch=x.links.map(id=>{const r=rowById(m,id);
+    return r?`<button class="pl-chip" data-ap="goreq" data-k="${m.id}" data-row="${id}" title="${esc(String(r.f[CI(m,'norma')]||'').split('\n')[0].slice(0,140))} · ${esc(String(r.f[CI(m,'articulo')]||'').slice(0,60))}">${esc(r.corr)}</button>`:`<span class="pl-chip off" title="El requisito vinculado ya no existe">eliminado</span>`}).join('');
+  return (x.general?`<span class="pl-gen">🌐 General</span>`:'')+(ch||(x.src==='g'?'<span class="mu" style="font-size:11px">Sin vincular</span>':''));
+}
+function renderPlanes(){
+  const scope=accScope();
+  const all=accItems(scope);
+  const resps=[...new Set(all.map(x=>String(x.a.resp||'').trim()).filter(Boolean))].sort();
+  const list=all.filter(x=>{
+    if(pSrc&&x.src!==pSrc)return false;
+    if(pEst&&accEstado(x.a)!==pEst)return false;
+    if(pResp&&String(x.a.resp||'').trim()!==pResp)return false;
+    if(pRow&&!x.links.includes(pRow))return false;
+    if(pQ){const hay=[x.a.accion,x.a.evid,x.a.resp,x.a.obs,x.a.origen,x.m.nombre,...x.links.map(id=>(rowById(x.m,id)||{}).corr||'')].join(' ').toLowerCase();if(!hay.includes(pQ))return false}
+    return true;
+  });
+  const K=accKpi(all),KL=accKpi(list);
+  const one=pMx?cl.mx.find(m=>m.id===pMx):null;
+  document.documentElement.style.setProperty('--ac',one?mxColor(one):cl.color);
+  const sedes=sedesList();
+  const rowM=pRow&&one?rowById(one,pRow):null;
+  const ring=(v,c)=>`<div class="pl-ring" style="--v:${v==null?0:v};--c:${c}"><span>${v==null?'—':v+'%'}</span></div>`;
+  const byMx=scope.map(m=>({m,k:accKpi(accItems([m]))})).filter(x=>x.k.total);
+  $('#pg').innerHTML=`
+  <div class="card">
+    <div class="hdr">
+      <div>
+        <div class="ti">📋 Seguimiento de Planes de Acción</div>
+        <div class="mu">Planes de acción de ${one?'<b>'+esc(one.nombre)+'</b>':'<b>todas las matrices</b>'}. Cada plan puede vincularse a <b>una o varias normas</b> del índice, o marcarse como <b>General</b>. Se incluyen también los planes cargados desde cada requisito (botón «Plan de Acción» de la matriz).</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start">
+        <button class="pri" data-ap="new">＋ Nuevo plan de acción</button>
+        <button data-ap="xls">⬇ Exportar Excel</button>
+        ${one?`<button data-t="${one.id}">← Volver a la matriz</button>`:''}
+      </div>
+    </div>
+    <div class="pl-kpis">
+      <div class="pl-k main">${ring(K.pctFecha,K.pctFecha==null?'#94a3b8':K.pctFecha>=90?'#16a34a':K.pctFecha>=70?'#d97706':'#dc2626')}
+        <div><div class="pl-kt">% Cumplimiento a la fecha</div><div class="pl-kv"><b>${K.cumpl}</b> cerrados de <b>${K.prog}</b> programados al ${fmtES(today())}</div><div class="mu" style="font-size:11px">Programados = fecha programada hasta hoy (o ya cerrados). ${K.sinF?`${K.sinF} abierto(s) sin fecha no entran al cálculo.`:''}</div></div></div>
+      <div class="pl-k"><div class="pl-kt">Avance general</div><div class="pl-big">${K.avg==null?'—':K.avg+'%'}</div><div class="pa-mini" style="height:7px"><i style="width:${K.avg||0}%"></i></div><div class="mu" style="font-size:11px">${K.pctTot==null?'':K.pctTot+'% del total cerrado'}</div></div>
+      <div class="pl-k"><div class="pl-kt">Planes</div><div class="pl-big">${K.total}</div><div class="pl-lg">
+        <span style="color:${EST_COL.Cerrado}">● ${K.cerr} cerrados</span><span style="color:${EST_COL['En proceso']}">● ${K.proc} en proceso</span><span style="color:${EST_COL.Abierto}">● ${K.abie} abiertos</span><span style="color:${EST_COL.Vencido}">● ${K.venc} vencidos</span></div></div>
+    </div>
+    ${!pMx&&byMx.length>1?`<div class="wrap" style="max-height:none;margin:8px 0"><table class="mtx pl-sum"><thead><tr><th>Matriz</th><th>Planes</th><th>Cerrados</th><th>En proceso / abiertos</th><th>Vencidos</th><th>% Cumplimiento a la fecha</th><th>Avance</th></tr></thead><tbody>
+      ${byMx.map(({m,k})=>`<tr data-ap-row="${m.id}" title="Ver solo esta matriz"><td><span class="dotc" style="background:${mxColor(m)}"></span> <b>${esc(m.nombre)}</b></td><td>${k.total}</td><td>${k.cerr}</td><td>${k.proc+k.abie}</td><td style="color:${k.venc?'#dc2626':'inherit'};font-weight:${k.venc?700:400}">${k.venc}</td>
+        <td><div class="pl-bar"><i style="width:${k.pctFecha||0}%;background:${k.pctFecha>=90?'#16a34a':k.pctFecha>=70?'#d97706':'#dc2626'}"></i></div> <b>${k.pctFecha==null?'—':k.pctFecha+'%'}</b></td><td>${k.avg}%</td></tr>`).join('')}
+    </tbody></table></div>`:''}
+    <div class="fbar" style="margin-top:8px">
+      <label style="font-size:12px;font-weight:600">Matriz: <select id="plmx" style="min-width:230px"><option value="">Todas las matrices</option>${mxOpts(pMx)}</select></label>
+      ${!pMx?`<select id="plsis"><option value="">SGA y SGSST</option>${['SGA','SGSST'].map(k=>`<option value="${k}" ${pSis===k?'selected':''}>${SIS[k].short}</option>`).join('')}</select>
+      <select id="plsede"><option value="">Todas las sedes</option>${sedes.map(s=>`<option value="${esc(s.k)}" ${pSede===s.k?'selected':''}>${esc(s.l)}</option>`).join('')}</select>`:''}
+      <select id="plest"><option value="">Todos los estados</option>${['Abierto','En proceso','Vencido','Cerrado'].map(o=>`<option ${pEst===o?'selected':''}>${o}</option>`).join('')}</select>
+      <select id="plresp"><option value="">Todo responsable</option>${resps.map(o=>`<option ${pResp===o?'selected':''}>${esc(o)}</option>`).join('')}</select>
+      <select id="plsrc"><option value="">Todo origen</option><option value="g" ${pSrc==='g'?'selected':''}>Planes de acción (módulo)</option><option value="r" ${pSrc==='r'?'selected':''}>Planes por requisito</option></select>
+      <input id="plq" placeholder="Buscar plan, responsable, correlativo…" value="${esc(pQ)}" size="24">
+      ${rowM?`<span class="pl-chip" style="cursor:default">Norma ${esc(rowM.corr)} <button data-ap="clrrow" style="border:none;background:none;padding:0 2px;cursor:pointer">✕</button></span>`:''}
+      ${(pEst||pResp||pQ||pRow||pSrc||pSis||pSede)?`<button data-ap="clr" class="danger">✕ Limpiar filtros</button>`:''}
+      <span class="mu">${list.length} de ${all.length} planes${list.length!==all.length&&KL.pctFecha!=null?` · cumplimiento del filtro: <b>${KL.pctFecha}%</b>`:''}</span>
+    </div>
+    <div class="wrap" style="margin-top:6px;max-height:68vh">
+      <table class="mtx pl-t">
+        <colgroup>${pMx?'':'<col style="width:150px">'}<col style="width:42px"><col style="width:300px"><col style="width:200px"><col style="width:140px"><col style="width:112px"><col style="width:112px"><col style="width:118px"><col style="width:96px"><col style="width:190px"><col style="width:190px"><col style="width:70px"></colgroup>
+        <thead><tr>${pMx?'':'<th>MATRIZ</th>'}<th>N°</th><th>PLAN / ACCIÓN</th><th>EVIDENCIA / SUSTENTO</th><th>RESPONSABLE</th><th>FECHA PROGRAMADA</th><th>FECHA DE EJECUCIÓN</th><th>ESTADO</th><th>% AVANCE</th><th>NORMAS VINCULADAS (ÍNDICE)</th><th>OBSERVACIONES</th><th></th></tr></thead>
+        <tbody>${list.length?list.map(x=>{const a=x.a,e=accEstado(a),p=accPct(a),gi=x.src==='g';
+          return `<tr>
+          ${pMx?'':`<td><span class="dotc" style="background:${mxColor(x.m)}"></span> ${esc(x.m.nombre)}</td>`}
+          <td style="text-align:center">${esc(a.n||'')}</td>
+          <td>${esc(a.accion||'')}${gi?'':`<div class="mu" style="font-size:10.5px">${esc(a.origen)}</div>`}</td>
+          <td>${esc(a.evid||'')}</td><td>${esc(a.resp||'')}</td>
+          <td>${a.fprog?fmtES(a.fprog):'<span class="mu">Sin fecha</span>'}</td><td>${a.fejec?fmtES(a.fejec):''}</td>
+          <td>${gi?`<select data-ap-est="${x.m.id}|${x.i}" class="pl-est" style="--ec:${EST_COL[e]}">${ACC_EST.map(o=>`<option ${a.estado===o||(!a.estado&&o==='Abierto')?'selected':''}>${o}</option>`).join('')}</select>${e==='Vencido'?'<div style="color:#dc2626;font-size:10.5px;font-weight:700">⚠ Vencido</div>':''}`
+            :`<span class="pl-st" style="--ec:${EST_COL[e]}">${e}</span>`}</td>
+          <td>${gi&&a.estado!=='Cerrado'?`<input type="number" min="0" max="100" value="${p}" data-ap-pct="${x.m.id}|${x.i}" style="width:58px;text-align:center;font-weight:700"> %`:`<b>${p}%</b>`}<div class="pa-mini"><i style="width:${p}%"></i></div></td>
+          <td>${linkChips(x.m,x)}</td>
+          <td>${esc(a.obs||'')}</td>
+          <td class="act">${gi?`<button data-ap="edit" data-k="${x.m.id}" data-i="${x.i}" title="Editar y vincular normas">✎</button><button data-ap="del" data-k="${x.m.id}" data-i="${x.i}" title="Eliminar">✕</button>`
+            :`<button data-ap="rowplan" data-k="${x.m.id}" data-row="${x.row.id}" title="Abrir el plan del requisito">✎</button>`}</td>
+        </tr>`}).join(''):`<tr><td colspan="12" style="text-align:center;padding:20px" class="mu">No hay planes de acción${all.length?' con estos filtros':' registrados'}. Usa «＋ Nuevo plan de acción».</td></tr>`}</tbody>
+      </table>
+    </div>
+  </div>`;
+  const re=()=>{page=0;renderPlanes()};
+  $('#plmx').onchange=e=>{pMx=e.target.value;pRow='';pResp='';render()};
+  if($('#plsis'))$('#plsis').onchange=e=>{pSis=e.target.value;re()};
+  if($('#plsede'))$('#plsede').onchange=e=>{pSede=e.target.value;re()};
+  $('#plest').onchange=e=>{pEst=e.target.value;re()};
+  $('#plresp').onchange=e=>{pResp=e.target.value;re()};
+  $('#plsrc').onchange=e=>{pSrc=e.target.value;re()};
+  $('#plq').oninput=e=>{pQ=e.target.value.toLowerCase();clearTimeout(window._plq);window._plq=setTimeout(()=>{renderPlanes();const i=$('#plq');i.focus();i.setSelectionRange(pQ.length,pQ.length)},300)};
+}
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.apEst){const [mid,i]=t.dataset.apEst.split('|');const m=cl.mx.find(x=>x.id===mid),a=m&&accOf(m)[+i];if(!a)return;
+    a.estado=t.value;if(a.estado==='Cerrado'){a.pct=100;if(!a.fejec)a.fejec=today()}save();render(true);}
+  if(t.dataset.apPct){const [mid,i]=t.dataset.apPct.split('|');const m=cl.mx.find(x=>x.id===mid),a=m&&accOf(m)[+i];if(!a)return;
+    a.pct=Math.max(0,Math.min(100,Number(t.value)||0));if(a.pct>=100){a.estado='Cerrado';if(!a.fejec)a.fejec=today()}else if(a.pct>0&&a.estado==='Abierto')a.estado='En proceso';save();render(true);}
+});
+document.addEventListener('click',e=>{
+  const tr=e.target.closest('tr[data-ap-row]');
+  if(tr&&!e.target.closest('dialog')){pMx=tr.dataset.apRow;return render()}
+  const b=e.target.closest('[data-ap]');if(!b||b.closest('dialog'))return;
+  const ap=b.dataset.ap,m=b.dataset.k?cl.mx.find(x=>x.id===b.dataset.k):null;
+  const go=()=>{tab='planes';page=0;render()};
+  if(ap==='plmx'){pMx=b.dataset.k||'';pRow='';pEst='';pResp='';pQ='';pSrc='';return go()}
+  if(ap==='plrow'){pMx=b.dataset.k;pRow=b.dataset.row;pEst='';pResp='';pQ='';pSrc='';return go()}
+  if(ap==='clrrow'){pRow='';return renderPlanes()}
+  if(ap==='clr'){pEst='';pResp='';pQ='';pRow='';pSrc='';pSis='';pSede='';return renderPlanes()}
+  if(ap==='new')return accDlg(pMx?cl.mx.find(x=>x.id===pMx):null,-1);
+  if(ap==='edit')return accDlg(m,+b.dataset.i);
+  if(ap==='del'){const a=accOf(m)[+b.dataset.i];if(a&&confirm('¿Eliminar el plan de acción «'+String(a.accion||'').slice(0,80)+'»?')){accOf(m).splice(+b.dataset.i,1);save();render(true);toast('Plan de acción eliminado')}return}
+  if(ap==='goreq'||ap==='rowplan'){const r=rowById(m,b.dataset.row);if(!r)return;tab=m.id;page=0;q=String(r.corr).toLowerCase();fExig='';fEval='';fSec='';fMainTopic='';colFilters={};render();
+    if(ap==='rowplan'){const idx=m.rows.indexOf(r);setTimeout(()=>planDlg(m,idx),50)}return}
+  if(ap==='xls')return accXlsx();
+});
+
+// ---- Modal: crear / editar plan de acción y vincular normas por índice
+function accDlg(m0,idx){
+  let m=m0||cl.mx[0];
+  const a0=m0&&idx>=0?accOf(m0)[idx]:null;
+  const A=a0?clone(a0):{id:uid()+uid(),n:'',accion:'',evid:'',resp:'',fprog:'',fejec:'',estado:'Abierto',pct:0,obs:'',links:[],general:false,origen:'Dashboard'};
+  if(!a0)A.n=String(accOf(m).reduce((mx,x)=>Math.max(mx,parseInt(x.n)||0),0)+1);
+  let sel=new Set(A.links||[]),lq='',onlySel=false;
+  const d=$('#dg');
+  const reqHtml=()=>{
+    const nj=CI(m,'norma'),aj=CI(m,'articulo'),sj=CI(m,'sumilla'),ex=EXI(m);
+    const out=[];let shown=0;
+    m.rows.forEach(r=>{
+      if(r.t==='s'){if(!lq&&!onlySel)out.push(`<div class="pl-sec" style="padding-left:${6+(r.d||0)*12}px"><label><input type="checkbox" data-secsel="${esc(String(r.i||'').replace(/\.$/,''))}"> <b>${esc(r.i)} ${esc(r.n)}</b></label></div>`);return}
+      if(onlySel&&!sel.has(r.id))return;
+      const txt=(r.corr+' '+r.f[nj]+' '+r.f[aj]+' '+r.f[sj]).toLowerCase();
+      if(lq&&!txt.includes(lq))return;
+      if(++shown>600)return;
+      out.push(`<label class="pl-req ${sel.has(r.id)?'on':''}"><input type="checkbox" data-rid="${r.id}" ${sel.has(r.id)?'checked':''}> <b>${esc(r.corr)}</b> <span>${esc(String(r.f[nj]||'').split('\n')[0].slice(0,90))}</span> <span class="mu">· ${esc(String(r.f[aj]||'').slice(0,40))}${ex>=0&&r.f[ex]==='Obligatoria'?' · Obligatoria':''}</span></label>`);
+    });
+    return out.join('')||'<div class="mu" style="padding:10px">Sin coincidencias</div>';
+  };
+  const draw=()=>{
+    d.style.width='min(1000px,95vw)';
+    d.innerHTML=`<form method="dialog" class="pl-form">
+      <h3 style="margin:0;color:var(--ac)">📋 ${a0?'Editar':'Nuevo'} plan de acción</h3>
+      <div style="display:grid;grid-template-columns:110px 1fr 1fr;gap:8px">
+        <label>N°<input name="n" value="${esc(A.n)}"></label>
+        <label style="grid-column:span 2">Matriz<select name="mx" ${a0?'disabled':''}>${mxOpts(m.id)}</select></label>
+        <label style="grid-column:span 3">Plan / acción<textarea name="accion" style="min-height:52px">${esc(A.accion)}</textarea></label>
+        <label style="grid-column:span 2">Evidencia / sustento<textarea name="evid" style="min-height:40px">${esc(A.evid)}</textarea></label>
+        <label>Responsable<input name="resp" value="${esc(A.resp)}" list="plresps"></label>
+        <label>Fecha programada<input type="date" name="fprog" value="${esc(A.fprog)}"></label>
+        <label>Fecha de ejecución<input type="date" name="fejec" value="${esc(A.fejec)}"></label>
+        <label>Estado<select name="estado">${ACC_EST.map(o=>`<option ${A.estado===o?'selected':''}>${o}</option>`).join('')}</select></label>
+        <label>% Avance<input type="number" min="0" max="100" name="pct" value="${accPct(A)}"></label>
+        <label style="grid-column:span 2">Observaciones<input name="obs" value="${esc(A.obs)}"></label>
+      </div>
+      <datalist id="plresps">${[...new Set(cl.mx.flatMap(x=>accOf(x).map(y=>y.resp)).filter(Boolean))].map(r=>`<option value="${esc(r)}">`).join('')}</datalist>
+      <div style="border:1px solid var(--bd);border-radius:8px;padding:8px;background:#f8fafc">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+          <b style="color:var(--navy)">🔗 Normas vinculadas (por índice)</b>
+          <label style="display:flex;gap:4px;align-items:center;font-weight:600"><input type="checkbox" name="general" ${A.general?'checked':''}> 🌐 Plan general (aplica a varias normas o a toda la matriz)</label>
+          <span class="mu" id="plnsel">${sel.size} seleccionada(s)</span>
+        </div>
+        <div style="display:flex;gap:6px;margin:6px 0;flex-wrap:wrap">
+          <input id="pllq" placeholder="Buscar por correlativo (2.1-05), norma, artículo o sumilla…" value="${esc(lq)}" style="flex:1;min-width:240px">
+          <button type="button" data-plx="only" class="${onlySel?'pri':''}">Ver solo seleccionadas</button>
+          <button type="button" data-plx="none">Quitar todas</button>
+        </div>
+        <div class="mu" style="font-size:11px;margin-bottom:4px">Marca uno o varios requisitos. Marcar un tema del índice selecciona todos sus requisitos.</div>
+        <div id="plreqs" class="pl-reqs">${reqHtml()}</div>
+      </div>
+      <div class="bt"><button value="x">Cancelar</button><button value="ok" class="pri">Guardar plan</button></div>
+    </form>`;
+    const f=d.querySelector('form');
+    f.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.tagName==='INPUT')ev.preventDefault()});
+    const keep=()=>{['n','accion','evid','resp','fprog','fejec','estado','pct','obs'].forEach(k=>{const el=f.elements[k];if(el)A[k]=el.value});A.general=f.elements.general.checked};
+    f.elements.mx.onchange=ev=>{keep();m=cl.mx.find(x=>x.id===ev.target.value)||m;sel=new Set();lq='';draw()};
+    const box=d.querySelector('#plreqs');
+    const upd=()=>{d.querySelector('#plnsel').textContent=sel.size+' seleccionada(s)'};
+    box.onchange=ev=>{const t=ev.target;
+      if(t.dataset.rid){t.checked?sel.add(t.dataset.rid):sel.delete(t.dataset.rid);t.closest('label').classList.toggle('on',t.checked);upd()}
+      if(t.dataset.secsel!==undefined){const sid=t.dataset.secsel;m.rows.forEach(r=>{if(r.t==='r'&&(r.sec===sid||String(r.sec).startsWith(sid+'.'))){t.checked?sel.add(r.id):sel.delete(r.id)}});keep();const st=box.scrollTop;draw();d.querySelector('#plreqs').scrollTop=st}};
+    d.querySelector('#pllq').oninput=ev=>{lq=ev.target.value.toLowerCase();clearTimeout(window._pllq);window._pllq=setTimeout(()=>{box.innerHTML=reqHtml()},250)};
+    d.querySelectorAll('[data-plx]').forEach(bt=>bt.onclick=ev=>{ev.preventDefault();keep();if(bt.dataset.plx==='only')onlySel=!onlySel;else sel=new Set();draw()});
+    d.onclose=()=>{
+      d.style.width='';
+      if(d.returnValue!=='ok')return;
+      keep();
+      A.pct=Math.max(0,Math.min(100,Number(A.pct)||0));
+      if(A.estado==='Cerrado'){A.pct=100;if(!A.fejec)A.fejec=today()}
+      else if(A.pct>=100){A.estado='Cerrado';if(!A.fejec)A.fejec=today()}
+      A.links=m.rows.filter(r=>r.t==='r'&&sel.has(r.id)).map(r=>r.id);
+      if(!A.accion.trim()){toast('El plan necesita una descripción');return}
+      if(a0)Object.assign(a0,A);else accOf(m).push(A);
+      save();render(true);toast('Plan de acción guardado'+(A.links.length?` · ${A.links.length} norma(s) vinculada(s)`:''));
+    };
+  };
+  draw();d.returnValue='';d.showModal();
+}
+
+// ---- Exportar seguimiento a Excel
+async function accXlsx(){
+  const scope=accScope(),items=accItems(scope),K=accKpi(items);
+  const wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('Planes de acción');
+  ws.addRow(['SEGUIMIENTO DE PLANES DE ACCIÓN · '+cl.name]).font={bold:true,size:14};
+  ws.addRow([(pMx?(cl.mx.find(x=>x.id===pMx)||{}).nombre:'Todas las matrices')+' · Corte: '+fmtES(today())]);
+  ws.addRow([`% Cumplimiento a la fecha: ${K.pctFecha==null?'—':K.pctFecha+'%'} (${K.cumpl} cerrados de ${K.prog} programados) · Avance general: ${K.avg==null?'—':K.avg+'%'} · Vencidos: ${K.venc}`]).font={bold:true};
+  ws.addRow([]);
+  const H=['Matriz','Sede','N°','Plan / acción','Evidencia / sustento','Responsable','Fecha programada','Fecha de ejecución','Estado','% Avance','Normas vinculadas (correlativo)','Detalle de normas','General','Observaciones','Origen'];
+  const hr=ws.addRow(H);hr.eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF062547'}};c.alignment={wrapText:true,vertical:'middle'}});
+  items.forEach(x=>{const nj=CI(x.m,'norma'),aj=CI(x.m,'articulo'),rs=x.links.map(id=>rowById(x.m,id)).filter(Boolean);
+    const r=ws.addRow([x.m.nombre,sedeLbl(x.m),x.a.n||'',x.a.accion||'',x.a.evid||'',x.a.resp||'',x.a.fprog?fmtES(x.a.fprog):'',x.a.fejec?fmtES(x.a.fejec):'',accEstado(x.a),accPct(x.a)/100,rs.map(r=>r.corr).join(', '),rs.map(r=>r.corr+': '+String(r.f[nj]||'').split('\n')[0]+' ('+String(r.f[aj]||'')+')').join('\n'),x.general?'Sí':'',x.a.obs||'',x.a.origen||'']);
+    r.getCell(10).numFmt='0%';r.eachCell(c=>c.alignment={wrapText:true,vertical:'top'});
+    const col=(EST_COL[accEstado(x.a)]||'#64748b').replace('#','FF');r.getCell(9).font={bold:true,color:{argb:col}};});
+  [26,16,6,50,34,22,14,14,12,10,22,60,9,30,24].forEach((w,i)=>ws.getColumn(i+1).width=w);
+  ws.autoFilter={from:{row:5,column:1},to:{row:5,column:H.length}};ws.views=[{state:'frozen',ySplit:5}];
+  const buf=await wb.xlsx.writeBuffer();
+  saveFile('Planes_de_accion_'+(pMx?nz((cl.mx.find(x=>x.id===pMx)||{}).nombre).slice(0,30):'todas')+'_'+today()+'.xlsx',new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+}
+
+// ---- Almacenamiento en la nube en varias partes (el documento de Firestore admite máx. 1 MiB)
+const CHUNK=850000;
+const partRef=i=>fdb.collection(CLOUD_COL).doc(CLOUD_DOC+'__p'+i);
+async function decFull(d,getter){
+  const n=d.n||1;if(n<=1)return dec(d);
+  let s=d.d;
+  for(let i=1;i<n;i++){const ps=await getter(partRef(i));const pd=ps.exists?ps.data():null;
+    if(!pd||(pd.rev||0)!==(d.rev||0)){const er=new Error('stale-part');er.code='stale';throw er}
+    s+=pd.d}
+  return dec({z:d.z,d:s});
 }
 
 let tmr;
@@ -3463,12 +3772,14 @@ async function flush(){
     await fdb.runTransaction(async tx=>{
       const s=await tx.get(dbRef);
       let F=null,r0=0;
-      if(s.exists){F=await dec(s.data());r0=s.data().rev||0}
+      if(s.exists){F=await decFull(s.data(),ref=>tx.get(ref));r0=s.data().rev||0}
       merged=F?(cloud.base?mergeW(cloud.base,L,F):F):L;
       const p=await enc(merged);
       if(p.d.length>MAX_DOC_CHARS){const er=new Error('size');er.code='size';throw er}
       newRev=r0+1;
-      tx.set(dbRef,{z:p.z,d:p.d,rev:newRev,schema:'olati-matriz-legal-v1',updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+      const parts=[];for(let i=0;i<p.d.length;i+=CHUNK)parts.push(p.d.slice(i,i+CHUNK));if(!parts.length)parts.push('');
+      for(let i=1;i<parts.length;i++)tx.set(partRef(i),{d:parts[i],rev:newRev});
+      tx.set(dbRef,{z:p.z,d:parts[0],n:parts.length,rev:newRev,schema:'olati-matriz-legal-v2',updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
     });
     cloud.rev=newRev;
     if(!cloud.dirty&&J(merged)!==J(L)){cloud.base=clone(merged);W=merged;relink();renderSafe();toast('Se incorporaron cambios de otros usuarios')}
@@ -3476,13 +3787,13 @@ async function flush(){
     setStatus('ok','Guardado en la base compartida · '+hhmm());
   }catch(e){
     console.error('Error al guardar',e);
-    if(e&&e.code==='size')setStatus('err','⚠ El documento supera el límite de Firestore (1 MiB)');
+    if(e&&e.code==='size')setStatus('err','⚠ Los datos superan el límite de almacenamiento (8 MB comprimidos)');
     else if(e&&e.code==='permission-denied')setStatus('err','⚠ Sin permiso en Firestore: revisa las reglas de seguridad');
     else{setStatus('err','⚠ Sin conexión: reintentando… (guardado local)');clearTimeout(tmr);tmr=setTimeout(flush,10000)}
   }finally{
     cloud.saving=false;
     if(cloud.again){cloud.again=false;flush()}
-    else if(cloud.queued){const q=cloud.queued;cloud.queued=null;if((q.rev||0)>cloud.rev)dec(q).then(F=>applyRemote(F,q.rev||0))}
+    else if(cloud.queued){const q=cloud.queued;cloud.queued=null;if((q.rev||0)>cloud.rev)decFull(q,ref=>ref.get()).then(F=>applyRemote(F,q.rev||0)).catch(e=>console.warn(e))}
   }
 }
 
@@ -3510,7 +3821,8 @@ function listen(){
     if(!snap.exists||snap.metadata.hasPendingWrites)return;
     const d=snap.data();if((d.rev||0)<=cloud.rev)return;
     if(cloud.saving){cloud.queued=d;return}
-    applyRemote(await dec(d),d.rev||0);
+    let F;try{F=await decFull(d,ref=>ref.get())}catch(e){console.warn('Lectura incompleta, se espera la siguiente versión',e);return}
+    applyRemote(F,d.rev||0);
   },err=>{console.error(err);setStatus('err','⚠ Conexión con la base compartida interrumpida')});
 }
 
@@ -3527,7 +3839,7 @@ function listen(){
   try{
     const snap=await Promise.race([dbRef.get(),new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(new Error('timeout'),{code:'timeout'})),20000))]);
     if(snap.exists){
-      const d=snap.data();W=await dec(d);cloud.base=clone(W);cloud.rev=d.rev||0;relink();render();
+      const d=snap.data();W=await decFull(d,ref=>ref.get());cloud.base=clone(W);cloud.rev=d.rev||0;relink();render();
       cloud.ok=true;setStatus('ok','Conectado a la base compartida · '+hhmm());
     }else{
       W=seedWS();applySeedAdds(W);cl=W.cl[0];tab='home';render();       // primera vez: se publica la matriz base
