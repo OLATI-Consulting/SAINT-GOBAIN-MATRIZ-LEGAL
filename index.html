@@ -1682,7 +1682,8 @@ function renderCambios(){
   const fb=k=>`<button class="flt-btn ${cFilt[k]&&cFilt[k].size?'has-f':''}" data-ucf="${k}" title="Filtrar columna">▾</button>`;
   const anyF=cQ||cPer||cEx||cEv||Object.values(cFilt).some(x=>x&&x.size);
   const nAuto=m.upd.reduce((a,u)=>a+u.inf.length,0),nLink=m.upd.filter(u=>u.corr&&m.rows.some(r=>r.t==='r'&&nz(r.corr)===nz(u.corr))).length;
-  const tw=m.cols.reduce((a,c)=>a+c.w*7,0)+95+250+125+175+150;
+  const UC=m.cols.map((c,j)=>j).filter(j=>m.cols[j].k!=='fpub');   // FECHA DE PUBLICACIÓN ya va en su propia columna
+  const tw=UC.reduce((a,j)=>a+m.cols[j].w*7,0)+95+250+125+175+150;
   $('#pg').innerHTML=`
   <div class="card">
     <div class="hdr">
@@ -1707,10 +1708,10 @@ function renderCambios(){
     </div>
     <div class="wrap" style="margin-top:6px;max-height:72vh">
       <table class="mtx" style="width:${tw}px">
-        <colgroup><col style="width:95px"><col style="width:250px"><col style="width:125px"><col style="width:175px">${m.cols.map(c=>`<col style="width:${c.w*7}px">`).join('')}<col style="width:150px"></colgroup>
+        <colgroup><col style="width:95px"><col style="width:250px"><col style="width:125px"><col style="width:175px">${UC.map(j=>`<col style="width:${m.cols[j].w*7}px">`).join('')}<col style="width:150px"></colgroup>
         <thead><tr>
           <th><div class="th-in"><span>CORRELATIVO ÍNDICE</span>${fb('corr')}</div></th><th><div class="th-in"><span>PERIODO</span>${fb('per')}</div></th><th><div class="th-in"><span>FECHA DE PUBLICACIÓN</span>${fb('fec')}</div></th><th><div class="th-in"><span>TIPO DE ACTUALIZACIÓN</span>${fb('tipo')}</div></th>
-          ${m.cols.map((c,j)=>`<th><div class="th-in"><span>${esc(c.label)}</span>${fb('c'+j)}</div></th>`).join('')}
+          ${UC.map(j=>`<th><div class="th-in"><span>${esc(m.cols[j].label)}</span>${fb('c'+j)}</div></th>`).join('')}
           <th>ACCIONES</th>
         </tr></thead>
         <tbody>
@@ -1719,7 +1720,7 @@ function renderCambios(){
             return `<tr>
             <td class="corr-c"><b>${esc(u.corr||(u.sec?'Sec. '+u.sec:'Sin vincular'))}</b>${linked?'':'<div class="mu" style="font-size:10px">sin vincular</div>'}</td>
             ${ucellsX(u,i)}
-            ${m.cols.map((c,j)=>ucell(m,u,i,j)).join('')}
+            ${UC.map(j=>ucell(m,u,i,j)).join('')}
             <td class="act">${linked?'':`<button data-a="incmx" data-r="${i}" title="Agregar este requisito como nueva fila de la matriz">➕ A matriz</button>`}<button data-a="editupd" data-r="${i}" title="Editar y sincronizar con la matriz">✎ Sync</button><button data-a="delupd" data-r="${i}" title="Eliminar">✕</button></td>
           </tr>`}).join('')}
         </tbody>
@@ -3379,12 +3380,13 @@ async function xlsxBlob(m,o){
     // Hoja 4: Control de Cambios (mismo encabezado que la matriz)
     if(m.upd.length){
       const u=wb.addWorksheet('Control de Actualizaciones');
-      u.columns=[{width:14},{width:22},{width:16},{width:20}].concat(m.cols.map(c=>({width:c.w})));
-      const h=u.addRow(['CORRELATIVO','PERIODO','FECHA DE PUBLICACIÓN','TIPO DE ACTUALIZACIÓN'].concat(m.cols.map(c=>c.label)));
+      const UC=m.cols.map((c,j)=>j).filter(j=>m.cols[j].k!=='fpub');
+      u.columns=[{width:14},{width:22},{width:16},{width:20}].concat(UC.map(j=>({width:m.cols[j].w})));
+      const h=u.addRow(['CORRELATIVO','PERIODO','FECHA DE PUBLICACIÓN','TIPO DE ACTUALIZACIÓN'].concat(UC.map(j=>m.cols[j].label)));
       h.eachCell(c=>{c.font=fnt({bold:true,color:{argb:'FFFFFFFF'}});c.fill=fill(ac);c.border=bd;c.alignment={wrapText:true,vertical:'middle',horizontal:'center'}});
       u.views=[{state:'frozen',ySplit:1}];
-      m.upd.forEach(x=>{completeUpd(m,x);u.addRow([x.corr,x.periodo,ISO_RE.test(x.fecha)?new Date(x.fecha+'T12:00:00Z'):x.fecha,x.tipoCambio].concat(m.cols.map((c,j)=>c.type==='date'&&ISO_RE.test(x.f[j]||'')?new Date(x.f[j]+'T12:00:00Z'):(x.f[j]||''))))
-        .eachCell((c,ci)=>{c.alignment={wrapText:true,vertical:'top'};c.border=bd;c.font=fnt({});if(ci===3||(ci>4&&m.cols[ci-5].type==='date'))c.numFmt='dd/mm/yyyy'})});
+      m.upd.forEach(x=>{completeUpd(m,x);u.addRow([x.corr,x.periodo,ISO_RE.test(x.fecha)?new Date(x.fecha+'T12:00:00Z'):x.fecha,x.tipoCambio].concat(UC.map(j=>m.cols[j].type==='date'&&ISO_RE.test(x.f[j]||'')?new Date(x.f[j]+'T12:00:00Z'):(x.f[j]||''))))
+        .eachCell((c,ci)=>{c.alignment={wrapText:true,vertical:'top'};c.border=bd;c.font=fnt({});if(ci===3||(ci>4&&m.cols[UC[ci-5]]&&m.cols[UC[ci-5]].type==='date'))c.numFmt='dd/mm/yyyy'})});
     }
 
     // Hoja 5: Guía
@@ -4080,7 +4082,12 @@ function repConsol(L,perTxt){
 // =====================================================================
 // ---- REPORTE EN POWERPOINT (PptxGenJS)
 // =====================================================================
-function loadPptx(){return window.PptxGenJS?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/PptxGenJS/3.12.0/pptxgen.bundle.js';s.onload=ok;s.onerror=()=>ko(new Error('No se pudo cargar el generador de PowerPoint (revisa la conexión)'));document.head.appendChild(s)})}
+function loadPptx(){
+  if(window.PptxGenJS)return Promise.resolve();
+  const SRC=['https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js','https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js','https://unpkg.com/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'];
+  return SRC.reduce((p,u)=>p.then(()=>window.PptxGenJS?0:new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=()=>window.PptxGenJS?ok():ko(new Error('vacío'));s.onerror=()=>{s.remove();ko(new Error('no carga'))};document.head.appendChild(s)})).catch(()=>{}),Promise.resolve())
+    .then(()=>{if(!window.PptxGenJS)throw new Error('No se pudo cargar el generador de PowerPoint (revisa la conexión)')});
+}
 async function repPptx(){
   try{
     toast('Generando PowerPoint…');await loadPptx();
